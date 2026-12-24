@@ -1,7 +1,7 @@
 'use strict';
 /* BASE: atalhos de tela, o que fica guardado no aparelho e a lista da fila */
 const $ = s => document.querySelector(s);
-const PREFIXO = 'karaoke-familia-'; /* o nome da sala no serviço de conexão é PREFIXO + código */
+const PREFIXO = 'karaoke-familia-'; /* o nome do canal da sala é PREFIXO + código */
 const LETRAS = 'ABCDEFGHJKLMNPQRTUVWXY'; /* sem I, O, S, Z, que confundem com números */
 const COD_OK = new RegExp(`^[${LETRAS}]{4}$`);
 

@@ -10,7 +10,7 @@ Publique no GitHub Pages a partir da `main`, abra o endereço na TV e toque em "
 
 **Não use pelo IP do computador (`http://192.168…`) nem por `localhost`:** nesses endereços o YouTube recusa a maioria das músicas (erro 150), mesmo as que tocam normalmente no site publicado. Eles servem só para desenvolver: `python -m http.server 8000`.
 
-Precisa de internet para o YouTube e para o primeiro contato entre os aparelhos.
+Todos os aparelhos precisam de internet, mas não precisam estar no mesmo Wi-Fi.
 
 ## Como a fila funciona
 
@@ -24,10 +24,11 @@ Scripts clássicos, carregados em ordem e no mesmo escopo global (como no Duelo 
 |---|---|
 | `js/01-fila.js` | Motor da fila e leitura de links, sem tela nem rede |
 | `js/02-base.js` | Atalhos, `guarda` (localStorage), desenho da fila |
-| `js/03-tv.js` | Sala, player do YouTube, andamento. A TV é a dona do estado |
-| `js/04-celular.js` | Controle no celular e reconexão |
-| `js/05-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
+| `js/03-rede.js` | Canal da sala e reconexão |
+| `js/04-tv.js` | Sala, player do YouTube, andamento. A TV é a dona do estado |
+| `js/05-celular.js` | Controle no celular |
+| `js/06-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
 
-Conexão: WebRTC direto entre TV e celulares. O PeerJS (serviço público gratuito) só apresenta um aparelho ao outro.
+Conexão: as mensagens passam pelo Supabase Realtime, no mesmo projeto do Duelo de Blocos. Nada é gravado no banco. Ao mudar um `js/` ou `css/`, suba o `?v=` no `index.html`, senão o celular pode misturar versões.
 
 Testes da fila: `node --test testes/`

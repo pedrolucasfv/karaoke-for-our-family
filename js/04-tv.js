@@ -1,9 +1,10 @@
 'use strict';
 /* TV: cria a sala, é a dona da fila, toca os vídeos e manda o estado para os celulares */
 const ESPERA = 10; /* segundos para passar o microfone entre uma música e outra */
-const SEM_SINAL = 16000;
+const SEM_SINAL = 40000, VIVA = 10; /* ms sem ouvir um celular; de quantos em quantos segundos a TV diz que está viva */
 /* fase: 'vazia' | 'chamada' (contagem com o nome de quem vai cantar) | 'tocando' */
-const TV = { cod: null, F: null, fase: 'vazia', falta: 0, pausado: false, peer: null, con: new Map(), yt: null, ytPronto: false, tick: 0 };
+const TV = { cod: null, F: null, fase: 'vazia', falta: 0, pausado: false, rede: null, id: '', con: new Map(), yt: null, ytPronto: false, tick: 0, seg: 0 };
+/* con: pid -> última vez que o celular deu sinal */
 
 function tvSalva() { guarda.set('tv', { cod: TV.cod, F: TV.F, em: Date.now() }); }
 const tvNome = pid => TV.F.pessoas[pid].nome;
@@ -12,7 +13,7 @@ const tvNome = pid => TV.F.pessoas[pid].nome;
 function tvAbrir(salva) {
   TV.cod = salva ? salva.cod : sorteia(4, LETRAS);
   TV.F = salva ? salva.F : filaNova();
-  show('tv'); tvQr(); tvConecta(salva ? 12 : 0); tvYt(); tvAcordada();
+  show('tv'); tvQr(); tvConecta(); tvYt(); tvAcordada();
   TV.tick = setInterval(tvTick, 1000);
   if (TV.F.atual) tvChama(); else tvProxima();
 }
@@ -26,39 +27,27 @@ function tvQr() {
 }
 function tvAlerta(txt) { $('#tvAlerta').hidden = !txt; $('#tvAlerta').textContent = txt || ''; }
 
-/* tentativas: ao recarregar a página, o serviço leva alguns segundos para liberar o código antigo */
-function tvConecta(tentativas) {
-  const peer = TV.peer = new Peer(PREFIXO + TV.cod);
-  let caiu = false;
-  peer.on('open', () => { if (caiu) tvAlerta(''); caiu = false; });
-  peer.on('connection', tvChegou);
-  peer.on('disconnected', () => { if (TV.peer === peer && !peer.destroyed) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 3000); });
-  peer.on('error', e => {
-    if (e.type === 'unavailable-id') {
-      peer.destroy();
-      if (tentativas > 0) setTimeout(() => tvConecta(tentativas - 1), 5000);
-      else { TV.cod = sorteia(4, LETRAS); tvQr(); tvSalva(); tvConecta(0); }
-    } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
-      caiu = true; tvAlerta('Sem internet para receber celulares novos. Tentando de novo…');
-      if (peer.destroyed && TV.peer === peer) setTimeout(() => tvConecta(tentativas), 5000);
-    }
+function tvConecta() {
+  TV.id = sorteia(8, LETRAS); let primeira = true;
+  TV.rede = redeAbre(TV.cod, tvOuve, ligada => {
+    if (ligada && primeira) { primeira = false; TV.rede.manda({ tv: 1, t: 'assumiu', id: TV.id }); }
+    tvAlerta(ligada ? '' : 'Sem conexão com os celulares. Tentando de novo…');
+    if (ligada) { tvQr(); tvMudou(); }
   });
 }
-
-function tvChegou(c) {
-  let pid = null; c.visto = Date.now();
-  c.on('data', m => {
-    if (!m || typeof m !== 'object') return;
-    c.visto = Date.now();
-    if (m.t === 'ping') { c.send({ t: 'pong' }); return; }
-    if (m.t === 'oi') {
-      if (typeof m.pid !== 'string' || !/^[a-z0-9]{16}$/.test(m.pid)) return;
-      pid = m.pid; const velha = TV.con.get(pid); TV.con.set(pid, c); if (velha && velha !== c) velha.close();
-      filaPessoa(TV.F, pid, tvNomeLivre(pid, m.nome)); tvMudou(); return;
-    }
-    if (pid) tvPedido(c, pid, m);
-  });
-  c.on('close', () => { if (pid && TV.con.get(pid) === c) { TV.con.delete(pid); tvMudou(); } });
+function tvOuve(m) {
+  if (m.tv) { if (m.t === 'assumiu' && m.id !== TV.id) tvLargou(); return; }
+  const pid = m.de; if (typeof pid !== 'string' || !/^[a-z0-9]{16}$/.test(pid)) return;
+  if (m.t === 'oi') {
+    const nova = !TV.con.has(pid), p = TV.F.pessoas[pid], nome = tvNomeLivre(pid, m.nome);
+    TV.con.set(pid, Date.now());
+    if (nova || m.quer || !p || p.nome !== nome) { filaPessoa(TV.F, pid, nome); tvMudou(); }
+  } else if (TV.con.has(pid)) { TV.con.set(pid, Date.now()); tvPedido(pid, m); }
+}
+/* a mesma sala foi aberta em outra janela: esta para, senão as duas mandariam filas diferentes */
+function tvLargou() {
+  clearInterval(TV.tick); TV.rede.fecha(); TV.fase = 'vazia'; if (TV.ytPronto) TV.yt.stopVideo();
+  tvAlerta('Esta sala foi aberta em outra janela. Pode fechar esta.'); document.querySelectorAll('#tv button').forEach(b => { b.disabled = true; });
 }
 function tvNomeLivre(pid, nome) {
   const base = String(nome || '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Sem nome';
@@ -67,10 +56,10 @@ function tvNomeLivre(pid, nome) {
   return n;
 }
 
-async function tvPedido(c, pid, m) {
+async function tvPedido(pid, m) {
   const minhaVez = TV.F.atual && TV.F.atual.pid === pid;
   if (m.t === 'add') {
-    const r = await tvAdd(pid, m.link); if (c.open) c.send({ t: 'add', n: m.n, ...r });
+    const r = await tvAdd(pid, m.link); TV.rede.manda({ tv: 1, t: 'add', para: apelido(pid), n: m.n, ...r });
   } else if (m.t === 'rem') { if (filaRemover(TV.F, pid, m.id)) tvMudou(); }
   else if (m.t === 'sobe') { if (filaSubir(TV.F, pid, m.id)) tvMudou(); }
   /* o id evita que um toque atrasado pule a música da pessoa seguinte */
@@ -110,7 +99,8 @@ function tvTick() {
   if (TV.fase === 'chamada' && --TV.falta <= 0) tvToca();
   if (TV.fase === 'chamada') tvBotaoJa();
   if (TV.fase === 'tocando' && TV.ytPronto) { const d = TV.yt.getDuration(); $('#tvTit').style.setProperty('--p', d ? `${100 * TV.yt.getCurrentTime() / d}%` : '0%'); }
-  for (const [pid, c] of TV.con) if (Date.now() - c.visto > SEM_SINAL) { TV.con.delete(pid); c.close(); tvMudou(); }
+  for (const [pid, visto] of TV.con) if (Date.now() - visto > SEM_SINAL) { TV.con.delete(pid); tvMudou(); }
+  if (++TV.seg % VIVA === 0) TV.rede.manda({ tv: 1, t: 'viva' });
 }
 
 function tvYt() {
@@ -146,10 +136,11 @@ function tvMudou() {
   $('#tvPausa').disabled = TV.fase !== 'tocando'; $('#tvPausa').textContent = TV.pausado ? 'Continuar' : 'Pausar'; $('#tvPula').disabled = !a;
   const n = TV.con.size; $('#tvGente').textContent = n === 1 ? '1 celular na sala' : `${n} celulares na sala`;
   desenhaFila($('#tvFila'), fila, 'Ninguém esperando.', m => [['✕', 'Tirar da fila', () => { if (filaRemover(TV.F, null, m.id)) tvMudou(); }]]);
-  for (const [pid, c] of TV.con) if (c.open) c.send({
-    t: 'est', nome: tvNome(pid), fase: TV.fase, pausado: TV.pausado,
-    atual: a && { id: a.id, tit: a.tit, nome: tvNome(a.pid), meu: a.pid === pid },
-    fila: fila.map(({ pid: dono, ...m }) => ({ ...m, meu: dono === pid })),
+  TV.rede.manda({
+    tv: 1, t: 'est', fase: TV.fase, pausado: TV.pausado,
+    nomes: Object.fromEntries([...TV.con.keys()].map(pid => [apelido(pid), tvNome(pid)])),
+    atual: a && { id: a.id, tit: a.tit, nome: tvNome(a.pid), dono: apelido(a.pid) },
+    fila: fila.map(({ pid, ...m }) => ({ ...m, dono: apelido(pid) })),
   });
 }
 function tvBotaoJa() { $('#chJa').textContent = `Começar já (${Math.max(TV.falta, 0)})`; }
@@ -160,6 +151,6 @@ $('#tvPula').onclick = () => tvProxima();
 $('#tvCheia').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast('Este navegador não deixa usar tela cheia.')); };
 $('#tvFim').onclick = () => {
   if (!confirm('Encerrar a sala? A fila será apagada.')) return;
-  for (const c of TV.con.values()) if (c.open) c.send({ t: 'fim' });
-  guarda.del('tv'); setTimeout(() => { TV.peer.destroy(); location.href = location.pathname; }, 400);
+  TV.rede.manda({ tv: 1, t: 'fim' });
+  guarda.del('tv'); setTimeout(() => { TV.rede.fecha(); location.href = location.pathname; }, 400);
 };
