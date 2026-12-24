@@ -1,0 +1,75 @@
+'use strict';
+/* FILA: motor puro, sem tela nem rede. Quem pode cantar agora e em que ordem. */
+/* A fila anda em rodadas: em cada rodada cada pessoa canta uma vez.
+   - Quem põe várias músicas ocupa uma vaga em cada rodada seguinte.
+   - Quem chega depois entra na rodada que está acontecendo, no fim dela, e não "recupera" as rodadas que perdeu.
+   A ordem nunca fica guardada: é sempre calculada (filaOrdem), então tirar ou mover uma música não deixa buraco. */
+const FILA_MAX = 30; /* músicas esperando por pessoa */
+
+function filaNova() { return { rodada: 1, seq: 0, pessoas: {}, musicas: [], atual: null }; }
+
+/* ult = última rodada em que a pessoa cantou; ordem = lugar dela dentro da rodada */
+function filaPessoa(F, pid, nome) {
+  if (!F.pessoas[pid]) F.pessoas[pid] = { nome, ult: 0, ordem: ++F.seq };
+  else F.pessoas[pid].nome = nome;
+  return F.pessoas[pid];
+}
+
+const filaDe = (F, pid) => F.musicas.filter(m => m.pid === pid);
+
+function filaAdd(F, pid, musica) {
+  const p = F.pessoas[pid], minhas = filaDe(F, pid);
+  if (!p || minhas.length >= FILA_MAX) return null;
+  /* estava sem música e não cantou nesta rodada: entra no fim dela */
+  if (!minhas.length && p.ult < F.rodada) p.ordem = ++F.seq;
+  const m = { ...musica, id: ++F.seq, pid };
+  F.musicas.push(m);
+  return m;
+}
+
+function filaOrdem(F) {
+  const n = {};
+  return F.musicas
+    .map(m => {
+      const p = F.pessoas[m.pid];
+      if (!(m.pid in n)) n[m.pid] = Math.max(p.ult + 1, F.rodada);
+      return { ...m, rodada: n[m.pid]++, ordem: p.ordem };
+    })
+    .sort((a, b) => a.rodada - b.rodada || a.ordem - b.ordem);
+}
+
+/* tira a próxima da fila e põe como atual (null = acabou) */
+function filaAvancar(F) {
+  const m = filaOrdem(F)[0] || null;
+  if (m) {
+    F.rodada = F.pessoas[m.pid].ult = m.rodada;
+    F.musicas = F.musicas.filter(x => x.id !== m.id);
+  }
+  F.atual = m;
+  return m;
+}
+
+/* pid null = a TV, que pode mexer em qualquer música */
+function filaRemover(F, pid, id) {
+  const antes = F.musicas.length;
+  F.musicas = F.musicas.filter(m => !(m.id === id && (pid === null || m.pid === pid)));
+  return F.musicas.length < antes;
+}
+
+/* troca com a música anterior da mesma pessoa; a vez dos outros não muda */
+function filaSubir(F, pid, id) {
+  const i = F.musicas.findIndex(m => m.id === id && m.pid === pid);
+  let j = i - 1;
+  while (j >= 0 && F.musicas[j].pid !== pid) j--;
+  if (i < 0 || j < 0) return false;
+  [F.musicas[i], F.musicas[j]] = [F.musicas[j], F.musicas[i]];
+  return true;
+}
+
+/* aceita o link sozinho ou no meio de um texto compartilhado */
+function videoDoLink(txt) {
+  const m = String(txt || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/i);
+  return m ? m[1] : null;
+}
+
+if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaDe, filaAdd, filaOrdem, filaAvancar, filaRemover, filaSubir, videoDoLink };

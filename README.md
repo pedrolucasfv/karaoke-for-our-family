@@ -1,0 +1,33 @@
+# Karaokê da Família
+
+Fila de karaokê com vídeos do YouTube. A TV (ou o computador ligado na caixa de som) abre a sala; cada pessoa entra pelo celular com o QR e põe músicas na fila.
+
+Site estático: sem build, sem npm e sem servidor próprio.
+
+## Usar
+
+Publique no GitHub Pages a partir da `main`, abra o endereço na TV e toque em "Abrir sala".
+
+**Não use pelo IP do computador (`http://192.168…`) nem por `localhost`:** nesses endereços o YouTube recusa a maioria das músicas (erro 150), mesmo as que tocam normalmente no site publicado. Eles servem só para desenvolver: `python -m http.server 8000`.
+
+Precisa de internet para o YouTube e para o primeiro contato entre os aparelhos.
+
+## Como a fila funciona
+
+Em rodadas: em cada uma, cada pessoa canta uma vez. Se a Ana põe 4 músicas e o Beto põe 1 enquanto ela canta a primeira, fica: Ana, **Beto**, Ana, Ana, Ana. Quem chega tarde entra no fim da rodada atual e não recupera as que perdeu.
+
+## Código
+
+Scripts clássicos, carregados em ordem e no mesmo escopo global (como no Duelo de Blocos).
+
+| Arquivo | Conteúdo |
+|---|---|
+| `js/01-fila.js` | Motor da fila e leitura de links, sem tela nem rede |
+| `js/02-base.js` | Atalhos, `guarda` (localStorage), desenho da fila |
+| `js/03-tv.js` | Sala, player do YouTube, andamento. A TV é a dona do estado |
+| `js/04-celular.js` | Controle no celular e reconexão |
+| `js/05-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
+
+Conexão: WebRTC direto entre TV e celulares. O PeerJS (serviço público gratuito) só apresenta um aparelho ao outro.
+
+Testes da fila: `node --test testes/`

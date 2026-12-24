@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0a1f8f">
+<title>Karaokê da Família</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<!-- INÍCIO -->
+<main class="tela ativa" id="inicio">
+  <h1 class="letra">Karaokê da <span>Família</span></h1>
+  <section class="bloco">
+    <h2>Na TV ou no computador da caixa de som</h2>
+    <button class="bt forte" id="criar">Abrir sala</button>
+    <button class="bt" id="continuar" hidden></button>
+  </section>
+  <form class="bloco" id="formCod">
+    <h2>No celular</h2>
+    <label for="cod">Código que aparece na TV</label>
+    <div class="linha"><input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="bt">Entrar</button></div>
+  </form>
+</main>
+
+<!-- TV: vídeo, QR e fila -->
+<main class="tela" id="tv">
+  <div class="palco">
+    <div id="player"></div>
+    <div class="aviso" id="tvVazia"><p class="letra">Quem começa?</p><p>Aponte a câmera do celular para o QR e escolha a primeira música.</p></div>
+    <div class="aviso" id="tvChamada" hidden>
+      <p>Agora é a vez de</p><p class="letra" id="chNome"></p><p id="chTit"></p>
+      <button class="bt forte" id="chJa"></button>
+    </div>
+  </div>
+  <aside>
+    <div class="entrar">
+      <div id="qr" role="img" aria-label="QR para entrar na sala"></div>
+      <div><p>Entre na sala</p><p class="codigo" id="tvCod"></p><p class="fraco" id="tvGente"></p></div>
+    </div>
+    <p class="alerta" id="tvAlerta" hidden></p>
+    <h2>Próximas</h2>
+    <ol class="fila" id="tvFila"></ol>
+  </aside>
+  <footer>
+    <div class="agora"><p class="fraco" id="tvQuem"></p><p class="letra passa" id="tvTit"></p></div>
+    <button class="bt" id="tvPausa">Pausar</button>
+    <button class="bt" id="tvPula">Pular</button>
+    <button class="bt" id="tvCheia">Tela cheia</button>
+    <button class="bt" id="tvFim">Encerrar</button>
+  </footer>
+</main>
+
+<!-- CELULAR: pedir o nome -->
+<main class="tela" id="nome">
+  <h1 class="letra">Quem vai <span>cantar?</span></h1>
+  <form class="bloco" id="formNome">
+    <label for="seuNome">Seu nome, como vai aparecer na TV</label>
+    <input id="seuNome" maxlength="20" autocomplete="given-name" required>
+    <button class="bt forte">Entrar na sala</button>
+  </form>
+</main>
+
+<!-- CELULAR: controle -->
+<main class="tela" id="cel">
+  <header><b id="celNome"></b><span id="celRede" role="status"></span></header>
+  <section class="vez" id="celVez">
+    <p class="fraco" id="celQuem"></p><p class="letra" id="celTit"></p>
+    <div class="linha" id="celCtl" hidden><button class="bt forte" id="celJa">Começar já</button><button class="bt" id="celPausa">Pausar</button><button class="bt" id="celPula">Pular minha música</button></div>
+  </section>
+  <section class="bloco">
+    <h2>Pôr música na fila</h2>
+    <form id="formBusca">
+      <label for="busca">1. Ache a música no YouTube, toque em Compartilhar e em Copiar link</label>
+      <div class="linha"><input id="busca" type="search" placeholder="Nome da música ou cantor"><button class="bt">Procurar</button></div>
+    </form>
+    <form id="formLink">
+      <label for="link">2. Volte aqui e cole o link</label>
+      <div class="linha"><input id="link" autocomplete="off" placeholder="https://youtu.be/…"><button class="bt forte" id="addBt">Pôr na fila</button></div>
+      <p class="recado" id="celRecado" role="status"></p>
+    </form>
+  </section>
+  <section class="bloco"><h2 id="celFilaTit">Fila</h2><ol class="fila" id="celFila"></ol></section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="js/01-fila.js"></script>
+<script src="js/02-base.js"></script>
+<script src="js/03-tv.js"></script>
+<script src="js/04-celular.js"></script>
+<script src="js/05-inicio.js"></script>
+</body>
+</html>
