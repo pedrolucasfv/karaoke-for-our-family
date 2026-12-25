@@ -16,6 +16,10 @@ Todos os aparelhos precisam de internet, mas não precisam estar no mesmo Wi-Fi.
 
 Em rodadas: em cada uma, cada pessoa canta uma vez. Se a Ana põe 4 músicas e o Beto põe 1 enquanto ela canta a primeira, fica: Ana, **Beto**, Ana, Ana, Ana. Quem chega tarde entra no fim da rodada atual e não recupera as que perdeu.
 
+Dueto conta como a vez só de quem pôs a música.
+
+Antes de cada música, a pessoa (ou o par do dueto) tem 15 segundos para tocar em "Vou cantar" no celular. Se não tocar, a música volta para mais tarde; na segunda vez, sai da fila. Quem foi posto pela TV não tem celular para confirmar, então a música começa sozinha.
+
 ## Código
 
 Scripts clássicos, carregados em ordem e no mesmo escopo global (como no Duelo de Blocos).

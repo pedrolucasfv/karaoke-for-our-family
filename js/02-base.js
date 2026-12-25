@@ -31,7 +31,7 @@ function desenhaFila(ol, fila, vazio, ops) {
   if (!fila.length) { const li = document.createElement('li'); li.className = 'nada'; li.textContent = vazio; ol.append(li); return; }
   for (const m of fila) {
     const li = document.createElement('li'), img = document.createElement('img'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), o = document.createElement('span');
-    if (m.meu) li.className = 'meu';
+    if (m.meu || m.junto) li.className = 'meu';
     img.src = capa(m.vid); img.alt = ''; b.textContent = m.nome; s.textContent = m.tit; o.className = 'ops';
     for (const [simb, desc, fn] of ops(m)) { const bt = document.createElement('button'); bt.className = 'bt'; bt.textContent = simb; bt.title = desc; bt.setAttribute('aria-label', `${desc}: ${m.tit}`); bt.onclick = fn; o.append(bt); }
     d.append(b, s); li.append(img, d, o); ol.append(li);

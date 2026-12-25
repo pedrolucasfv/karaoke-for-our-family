@@ -97,3 +97,36 @@ test('nome posto na TV entra depois com o celular e mantém músicas e lugar', (
   assert.equal(f.filaDe(F, 'cel').length, 2);
   assert.equal(f.filaRemover(F, 'cel', f.filaDe(F, 'cel')[0].id), true);
 });
+
+test('não respondeu: volta depois de quem falta na rodada; na segunda vez sai', () => {
+  const F = sala('A', 'B', 'C');
+  add(F, 'A', 'A1', 'A2'); add(F, 'B', 'B1', 'B2'); add(F, 'C', 'C1');
+  f.filaAvancar(F);
+  assert.equal(f.filaFaltou(F), true);
+  assert.equal(ver(F), 'B1 C1 A1 B2 A2');
+  f.filaAvancar(F); f.filaAvancar(F); assert.equal(f.filaAvancar(F).tit, 'A1');
+  assert.equal(f.filaFaltou(F), false);
+  assert.equal(ver(F), 'B2 A2');
+});
+
+test('não respondeu e ninguém falta na rodada: a próxima é de outra pessoa', () => {
+  const F = sala('A', 'B');
+  add(F, 'A', 'A1', 'A2'); add(F, 'B', 'B1');
+  f.filaAvancar(F); f.filaAvancar(F);
+  assert.equal(F.atual.tit, 'B1');
+  f.filaFaltou(F);
+  assert.equal(ver(F), 'A2 B1');
+  const S = sala('A'); add(S, 'A', 'A1', 'A2'); f.filaAvancar(S); f.filaFaltou(S);
+  assert.equal(ver(S), 'A1 A2'); /* sozinha: chama de novo a mesma */
+});
+
+test('dueto gasta só a vez de quem pôs, e o par pode sair', () => {
+  const F = sala('A', 'B');
+  const d = f.filaAdd(F, 'A', { tit: 'D', com: 'B' }); add(F, 'B', 'B1');
+  assert.equal(ver(F), 'D B1');
+  assert.ok(f.filaCanta(d, 'B') && f.filaCanta(d, 'A') && !f.filaCanta(null, 'A'));
+  f.filaAssume(F, 'B', 'B2'); assert.equal(F.musicas[0].com, 'B2');
+  assert.equal(f.filaSaiDueto(F, 'A', d.id), false);
+  assert.equal(f.filaSaiDueto(F, 'B2', d.id), true);
+  assert.equal(ver(F), 'D B1'); assert.equal(F.musicas[0].com, undefined);
+});

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=6">
+<link rel="stylesheet" href="css/estilo.css?v=7">
 </head>
 <body>
 
@@ -36,7 +36,7 @@
     <div id="player"></div>
     <div class="aviso" id="tvVazia"><p class="letra">Quem começa?</p><p>Aponte a câmera do celular para o QR e escolha a primeira música.</p><button class="bt forte abreEsc">Escolher aqui na tela</button></div>
     <div class="aviso" id="tvChamada" hidden>
-      <p>Agora é a vez de</p><p class="letra" id="chNome"></p><p id="chTit"></p>
+      <p>Agora é a vez de</p><p class="letra" id="chNome"></p><p id="chTit"></p><p class="fraco" id="chDica"></p>
       <button class="bt forte" id="chJa"></button>
     </div>
   </div>
@@ -64,6 +64,8 @@
       <header><h2 id="escTit">Pôr música na fila</h2><button class="bt" type="button" id="escFecha">Fechar</button></header>
       <label for="escNome">Quem vai cantar</label>
       <input id="escNome" maxlength="20" autocomplete="off" placeholder="Escreva ou escolha um nome">
+      <label for="escCom">Dueto com (se quiser)</label>
+      <input id="escCom" maxlength="20" autocomplete="off" placeholder="Nome da segunda pessoa">
       <div class="linha" id="escNomes"></div>
       <form id="formEsc">
         <label for="escBusca">Nome da música ou do cantor</label>
@@ -95,10 +97,14 @@
   <header><b id="celNome"></b><span id="celRede" role="status"></span><button class="bt" id="celSai">Sair</button></header>
   <section class="vez" id="celVez">
     <p class="fraco" id="celQuem"></p><p class="letra" id="celTit"></p>
-    <div class="linha" id="celCtl" hidden><button class="bt forte" id="celJa">Começar já</button><button class="bt" id="celPausa">Pausar</button><button class="bt" id="celPula">Pular minha música</button></div>
+    <p class="prox" id="celProx" hidden>Você é o próximo! Fique com o celular na mão.</p>
+    <div class="linha" id="celCtl" hidden><button class="bt forte" id="celJa"></button><button class="bt" id="celPausa">Pausar</button><button class="bt" id="celPula">Pular minha música</button></div>
   </section>
   <section class="bloco">
     <h2>Pôr música na fila</h2>
+    <label for="com">Quem vai cantar</label>
+    <select id="com"><option value="">Só eu</option></select>
+    <input id="comNome" maxlength="20" autocomplete="off" aria-label="Nome de quem canta com você" placeholder="Nome de quem canta com você" hidden>
     <form id="formBusca">
       <label for="busca">Nome da música ou do cantor</label>
       <div class="linha"><input id="busca" type="search" enterkeyhint="search" autocomplete="off"><button class="bt forte" id="buscaBt">Procurar</button></div>
@@ -116,7 +122,7 @@
   </section>
   <details class="bloco" id="histBloco">
     <summary><h2 id="histTit">Minhas músicas</h2></summary>
-    <p class="fraco">Só você vê esta lista. Ela fica guardada neste celular.</p>
+    <p class="fraco">Só você vê esta lista. Ela fica guardada neste celular. Toque na estrela para deixar uma música no topo.</p>
     <p id="histVazio">As músicas que você puser na fila aparecem aqui.</p>
     <ol class="fila achados" id="hist"></ol>
     <button class="bt" type="button" id="histMais" hidden>Mostrar mais</button>
@@ -128,15 +134,15 @@
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/01-fila.js?v=6"></script>
-<script src="js/02-base.js?v=6"></script>
-<script src="js/03-rede.js?v=6"></script>
-<script src="js/04-tv.js?v=6"></script>
-<script src="js/05-celular.js?v=6"></script>
-<script src="js/06-busca.js?v=6"></script>
-<script src="js/07-memoria.js?v=6"></script>
-<script src="js/08-escolher.js?v=6"></script>
-<script src="js/09-historico.js?v=6"></script>
-<script src="js/10-inicio.js?v=6"></script>
+<script src="js/01-fila.js?v=7"></script>
+<script src="js/02-base.js?v=7"></script>
+<script src="js/03-rede.js?v=7"></script>
+<script src="js/04-tv.js?v=7"></script>
+<script src="js/05-celular.js?v=7"></script>
+<script src="js/06-busca.js?v=7"></script>
+<script src="js/07-memoria.js?v=7"></script>
+<script src="js/08-escolher.js?v=7"></script>
+<script src="js/09-historico.js?v=7"></script>
+<script src="js/10-inicio.js?v=7"></script>
 </body>
 </html>

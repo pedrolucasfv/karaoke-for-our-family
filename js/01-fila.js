@@ -18,7 +18,7 @@ function filaPessoa(F, pid, nome) {
 /* alguém cantava pelo nome posto na TV e agora entrou com o celular: leva as músicas e o lugar na rodada */
 function filaAssume(F, velho, pid) {
   F.pessoas[pid] = F.pessoas[velho]; delete F.pessoas[velho];
-  for (const m of [F.atual, ...F.musicas]) if (m && m.pid === velho) m.pid = pid;
+  for (const m of [F.atual, ...F.musicas]) if (m) { if (m.pid === velho) m.pid = pid; if (m.com === velho) m.com = pid; }
   return F.pessoas[pid];
 }
 
@@ -56,6 +56,24 @@ function filaAvancar(F) {
   return m;
 }
 
+/* chamada e não respondeu: na primeira vez a música volta para depois de quem falta cantar nesta rodada (ou, se não falta ninguém, na próxima);
+   na segunda, sai da fila. Devolve se ela voltou. */
+function filaFaltou(F) {
+  const { rodada, ordem, ...m } = F.atual, p = F.pessoas[m.pid]; F.atual = null;
+  if (m.faltou) return false;
+  const outra = filaOrdem(F).find(x => x.pid !== m.pid);
+  if (outra && outra.rodada === F.rodada) p.ult = F.rodada - 1;
+  p.ordem = ++F.seq; F.musicas.unshift({ ...m, faltou: true });
+  return true;
+}
+
+/* dueto: a música é de quem pôs (pid) e gasta a vez só dessa pessoa; com = quem canta junto, que pode sair do dueto */
+const filaCanta = (m, pid) => !!m && (m.pid === pid || m.com === pid);
+function filaSaiDueto(F, pid, id) {
+  const m = F.musicas.find(x => x.id === id && x.com === pid); if (m) delete m.com;
+  return !!m;
+}
+
 /* pid null = a TV, que pode mexer em qualquer música */
 function filaRemover(F, pid, id) {
   const antes = F.musicas.length;
@@ -79,4 +97,4 @@ function videoDoLink(txt) {
   return m ? m[1] : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaAssume, filaDe, filaAdd, filaOrdem, filaAvancar, filaRemover, filaSubir, videoDoLink };
+if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaAssume, filaDe, filaAdd, filaOrdem, filaAvancar, filaFaltou, filaCanta, filaSaiDueto, filaRemover, filaSubir, videoDoLink };

@@ -16,6 +16,7 @@ h2{font:700 1.2rem/1.2 var(--txt)}
 .bt.forte:hover{background:#fff07a}
 .bt:disabled{opacity:.5;cursor:default}
 input{font:500 1rem var(--txt);color:var(--tinta);background:#fff;border:0;border-radius:8px;padding:12px;min-height:46px;width:100%;min-width:0}
+select{font:500 1rem var(--txt);color:var(--tinta);background:#fff;border:0;border-radius:8px;padding:0 12px;min-height:46px;width:100%}
 :focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
 input:focus-visible,.forte:focus-visible{outline-color:#fff}
 
@@ -84,6 +85,7 @@ input:focus-visible,.forte:focus-visible{outline-color:#fff}
 #cel .vez{display:flex;flex-direction:column;gap:8px}
 #cel .minha .letra{color:var(--amarelo)}
 #cel .vez .linha{margin-top:8px}
+#celJa{flex:1 1 100%;font-size:1.4rem;min-height:64px}
 .recado:empty{display:none}
 .recado{color:var(--amarelo)}
 .recado.erro{color:var(--erro)}
@@ -99,4 +101,8 @@ summary{cursor:pointer;color:var(--fraco);padding:10px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #histBloco summary{color:var(--branco);padding:0}
 #histBloco>:not(summary){margin-top:12px}
-#hist b{-webkit-line-clamp:3}
+#hist li{grid-template-columns:72px 1fr}
+#hist .ops{grid-column:2}
+.fila .ops .fav{font-size:1.3rem}
+.fav[aria-pressed=true]{color:var(--amarelo)}
+.prox{background:var(--amarelo);color:var(--tinta);font-weight:700;border-radius:8px;padding:12px}
