@@ -12,7 +12,7 @@ const guarda = {
 };
 
 function sorteia(n, letras) { return Array.from(crypto.getRandomValues(new Uint32Array(n)), x => letras[x % letras.length]).join(''); }
-function show(id) { document.querySelectorAll('.tela').forEach(t => t.classList.toggle('ativa', t.id === id)); }
+function show(id) { previaFecha(); document.querySelectorAll('.tela').forEach(t => t.classList.toggle('ativa', t.id === id)); }
 let toastT = 0;
 function toast(txt) { const t = $('#toast'); t.textContent = txt; t.classList.add('vis'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('vis'), 5000); }
 const capa = vid => `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`;

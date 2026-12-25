@@ -33,5 +33,7 @@ document.querySelectorAll('.abreEsc').forEach(b => { b.onclick = () => {
   $('#escolher').showModal(); escMostra(); $('#escNome').focus();
 }; });
 for (const c of ['#escNome', '#escCom']) $(c).onfocus = () => { escAlvo = c; };
-$('#escFecha').onclick = () => $('#escolher').close();
-$('#escolher').onclick = e => { if (e.target === $('#escolher')) $('#escolher').close(); }; /* clique fora do painel */
+const escFecha = () => { previaFecha(); $('#escolher').close(); };
+$('#escolher').onclose = previaFecha; /* fechado pela tecla Esc */
+$('#escFecha').onclick = escFecha;
+$('#escolher').onclick = e => { if (e.target === $('#escolher')) escFecha(); }; /* clique fora do painel */

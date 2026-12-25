@@ -45,4 +45,5 @@ function histMostra() {
     li.querySelector('.ops').append(x); return li;
   }));
 }
+$('#histBloco').ontoggle = () => { if (!$('#histBloco').open && $('#hist .previa')) previaFecha(); };
 $('#histMais').onclick = () => { histVe += 20; histMostra(); };

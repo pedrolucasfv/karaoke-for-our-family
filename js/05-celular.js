@@ -126,6 +126,7 @@ function celMostra() {
   $('#celEu').hidden = !livre; $('#celSorteia').hidden = !s || !s.temLivre || !!livre;
   $('#celDepois').hidden = !passa || !fila.some(m => m.dono !== dono); $('#celDepois').onclick = () => celManda({ t: 'depois', id: passa.id });
   const agora = minha && !parada; /* na volta do intervalo treme de novo */
+  if (agora && !CEL.eraMinha) previaFecha(); /* a música dela vai tocar na TV */
   if (agora && !CEL.eraMinha) celTreme([300, 100, 300, 100, 300]);
   CEL.eraMinha = agora;
   $('#celProx').hidden = !prox;

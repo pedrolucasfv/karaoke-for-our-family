@@ -14,16 +14,30 @@ async function buscaYt(q) {
   return (j.items || []).map(i => ({ vid: i.id.videoId, tit: limpa(i.snippet.title), canal: limpa(i.snippet.channelTitle) }));
 }
 
-/* linha de música com o botão Pôr; poe(v, fim) manda para a fila e chama fim(ok). No celular (fav) tem também a estrela, e fora da sala a capa abre o YouTube */
+/* prévia dentro da lista, uma de cada vez. Começa adiante porque o início costuma ser só a abertura, sem letra. Na TV é muda, para não atrapalhar quem canta */
+const PREVIA_EM = 40;
+function previaFecha() { document.querySelectorAll('.previa').forEach(p => { const c = p.parentNode.querySelector('.ouvir'); if (c) c.setAttribute('aria-expanded', false); p.remove(); }); }
+function previaAbre(li, v, muda) {
+  const ja = li.querySelector('.previa'); previaFecha(); if (ja) return;
+  const p = document.createElement('div'), f = document.createElement('iframe'), b = document.createElement('button');
+  p.className = 'previa'; f.title = 'Prévia: ' + v.tit; f.allow = 'autoplay; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = `https://www.youtube.com/embed/${v.vid}?` + new URLSearchParams({ autoplay: 1, start: PREVIA_EM, playsinline: 1, rel: 0, fs: 0, mute: muda ? 1 : 0 });
+  b.type = 'button'; b.className = 'bt'; b.textContent = 'Fechar prévia'; b.onclick = previaFecha;
+  p.append(f, b); li.append(p); li.querySelector('.ouvir').setAttribute('aria-expanded', true); p.scrollIntoView({ block: 'nearest' });
+}
+const ehKaraoke = v => /kara[oô]k|playback|instrumental/i.test(`${v.tit} ${v.canal || ''}`);
+
+/* linha de música com o botão Pôr; poe(v, fim) manda para a fila e chama fim(ok). No celular (fav) tem também a estrela. Tocar na capa abre a prévia */
 function linhaMusica(v, poe, fav) {
   const li = document.createElement('li'), img = document.createElement('img'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), o = document.createElement('span'), bt = document.createElement('button');
   const posta = () => { bt.textContent = '✓'; bt.disabled = true; bt.setAttribute('aria-label', 'Já está na fila: ' + v.tit); };
-  img.src = capa(v.vid); img.alt = ''; b.textContent = v.tit; s.textContent = v.canal || ''; o.className = 'ops';
-  bt.type = 'button'; bt.className = 'bt forte por'; bt.textContent = 'Pôr'; bt.setAttribute('aria-label', 'Pôr na fila: ' + v.tit); bt.onclick = () => poe(v, ok => { if (ok) posta(); });
+  img.src = capa(v.vid); img.alt = ''; b.textContent = v.tit; s.textContent = v.canal || '';
+  if (ehKaraoke(v)) { const k = document.createElement('span'); k.className = 'selo'; k.textContent = 'Karaokê'; s.prepend(k, v.canal ? ' ' : ''); } o.className = 'ops';
+  bt.type = 'button'; bt.className = 'bt forte por'; bt.textContent = 'Pôr'; bt.setAttribute('aria-label', 'Pôr na fila: ' + v.tit); bt.onclick = () => poe(v, ok => { if (ok) { previaFecha(); posta(); } });
   if (v.naFila) posta();
-  let capaEl = img;
-  if (fav && CEL.casa) { capaEl = document.createElement('a'); capaEl.className = 'ouvir'; capaEl.href = 'https://www.youtube.com/watch?v=' + v.vid; capaEl.target = '_blank'; capaEl.rel = 'noopener'; capaEl.setAttribute('aria-label', 'Ouvir no YouTube: ' + v.tit); capaEl.append(img); }
-  o.append(bt); if (fav) o.append(botaoFav(v)); d.append(b, s); li.append(capaEl, d, o); return li;
+  const c = document.createElement('button'); c.type = 'button'; c.className = 'ouvir'; c.title = 'Ouvir um pedaço'; c.setAttribute('aria-label', 'Ouvir um pedaço: ' + v.tit); c.setAttribute('aria-expanded', false);
+  c.append(img); c.onclick = () => previaAbre(li, v, !fav);
+  o.append(bt); if (fav) o.append(botaoFav(v)); d.append(b, s); li.append(c, d, o); return li;
 }
 
 /* o: form, input, bt, lista (elementos); recado(txt, erro); fav: com estrela; sug(q) e acha(q) devolvem músicas; poe(v, fim); falhou() */
