@@ -70,7 +70,7 @@ $('#formLetra').onsubmit = async e => {
   }));
 };
 $('#leFecha').onclick = () => $('#letra').close();
-$('#letra').onclose = () => { LETRA.vez++; if (CEL.casa) celAcesa(false); else celMostra(); };
+$('#letra').onclose = () => { if ($('#letra').open) return; /* o aviso de fechar chega depois; outra letra já pode ter aberto */ LETRA.vez++; if (CEL.casa) celAcesa(false); else celMostra(); };
 /* a TV mudou: a letra aberta acompanha a música que está tocando */
 function letraSegue(a) { if ($('#letra').open && LETRA.segue && a && a.vid !== LETRA.vid) letraAbre(a, true); }
 function botaoLetra(v) {
