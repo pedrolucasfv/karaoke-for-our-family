@@ -112,3 +112,4 @@ h3{font:600 1rem var(--txt)}
 #sugNomes small{display:block;color:var(--fraco);font-weight:500}
 #sugMais{background:none;color:var(--fraco);padding:0}
 #achados:not([hidden])~#sug{display:none}
+#tvComeca{font-size:clamp(1.4rem,2.6vw,2.4rem);padding:16px 44px}

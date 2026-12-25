@@ -116,8 +116,8 @@ function celMostra() {
   const meu = m => !!m && (m.meu || m.junto), s = CEL.est, a = s && s.atual, fila = s ? s.fila : [], minha = meu(a), falta = fila.findIndex(meu), prox = !!a && !minha && falta === 0;
   $('#celNome').textContent = (s && s.nomes[apelido(CEL.pid)]) || CEL.nome;
   $('#celVez').classList.toggle('minha', minha);
-  $('#celQuem').textContent = !s ? '' : !a ? 'A fila está vazia' : minha ? 'É a sua vez!' : `${a.nome} ${s.fase === 'chamada' ? 'vai cantar' : 'está cantando'}`;
-  $('#celTit').textContent = !s ? '' : a ? a.tit : 'Escolha a primeira música';
+  $('#celQuem').textContent = !s ? '' : !a ? (fila.length ? 'A festa ainda não começou' : 'A fila está vazia') : minha ? 'É a sua vez!' : `${a.nome} ${s.fase === 'chamada' ? 'vai cantar' : 'está cantando'}`;
+  $('#celTit').textContent = !s ? '' : a ? a.tit : fila.length ? 'Esperando a TV começar' : 'Escolha a primeira música';
   $('#celCtl').hidden = !minha;
   if (minha) { $('#celJa').hidden = s.fase !== 'chamada'; $('#celPausa').hidden = s.fase !== 'tocando'; $('#celPausa').textContent = s.pausado ? 'Continuar' : 'Pausar'; }
   if (minha) celBotaoVou();

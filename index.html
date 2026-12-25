@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=8">
+<link rel="stylesheet" href="css/estilo.css?v=9">
 </head>
 <body>
 
@@ -34,7 +34,7 @@
 <main class="tela" id="tv">
   <div class="palco">
     <div id="player"></div>
-    <div class="aviso" id="tvVazia"><p class="letra">Quem começa?</p><p>Aponte a câmera do celular para o QR e escolha a primeira música.</p><button class="bt forte abreEsc">Escolher aqui na tela</button></div>
+    <div class="aviso" id="tvVazia"><p class="letra" id="vzTit"></p><p id="vzTxt"></p><button class="bt forte" id="tvComeca" hidden>Começar</button><button class="bt abreEsc">Escolher aqui na tela</button></div>
     <div class="aviso" id="tvChamada" hidden>
       <p>Agora é a vez de</p><p class="letra" id="chNome"></p><p id="chTit"></p><p class="fraco" id="chDica"></p>
       <button class="bt forte" id="chJa"></button>
@@ -139,16 +139,16 @@
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/01-fila.js?v=8"></script>
-<script src="js/02-base.js?v=8"></script>
-<script src="js/03-rede.js?v=8"></script>
-<script src="js/04-tv.js?v=8"></script>
-<script src="js/05-celular.js?v=8"></script>
-<script src="js/06-busca.js?v=8"></script>
-<script src="js/07-memoria.js?v=8"></script>
-<script src="js/08-escolher.js?v=8"></script>
-<script src="js/09-historico.js?v=8"></script>
-<script src="js/10-sugestoes.js?v=8"></script>
-<script src="js/11-inicio.js?v=8"></script>
+<script src="js/01-fila.js?v=9"></script>
+<script src="js/02-base.js?v=9"></script>
+<script src="js/03-rede.js?v=9"></script>
+<script src="js/04-tv.js?v=9"></script>
+<script src="js/05-celular.js?v=9"></script>
+<script src="js/06-busca.js?v=9"></script>
+<script src="js/07-memoria.js?v=9"></script>
+<script src="js/08-escolher.js?v=9"></script>
+<script src="js/09-historico.js?v=9"></script>
+<script src="js/10-sugestoes.js?v=9"></script>
+<script src="js/11-inicio.js?v=9"></script>
 </body>
 </html>

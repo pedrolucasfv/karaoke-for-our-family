@@ -18,6 +18,8 @@ Em rodadas: em cada uma, cada pessoa canta uma vez. Se a Ana põe 4 músicas e o
 
 Dueto conta como a vez só de quem pôs a música.
 
+Numa sala nova, a primeira música espera alguém tocar em "Começar" na TV. Depois disso a fila anda sozinha.
+
 Antes de cada música, a pessoa (ou o par do dueto) tem 15 segundos para tocar em "Vou cantar" no celular. Se não tocar, a música volta para mais tarde; na segunda vez, sai da fila. Quem foi posto pela TV não tem celular para confirmar, então a música começa sozinha.
 
 ## Código

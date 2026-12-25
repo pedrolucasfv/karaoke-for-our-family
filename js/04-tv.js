@@ -33,6 +33,7 @@ function tvDesfaz({ pid, nova }) { if (nova && TV.F.pessoas[pid] && TV.F.pessoas
 function tvAbrir(salva) {
   TV.cod = salva ? salva.cod : sorteia(4, LETRAS);
   TV.F = salva ? salva.F : filaNova();
+  if (TV.F.atual || Object.values(TV.F.pessoas).some(p => p.ult)) TV.F.comecou = true; /* sala salva que já estava cantando */
   show('tv'); tvQr(); tvConecta(); tvYt(); tvAcordada();
   TV.tick = setInterval(tvTick, 1000);
   if (TV.F.atual) tvChama(); else tvProxima();
@@ -117,8 +118,10 @@ async function tvAdd(pid, link, com) {
 }
 
 /* ---------- andamento ---------- */
+/* a primeira música espera alguém tocar em Começar na TV; depois disso a fila anda sozinha, mesmo que esvazie no meio da festa */
+function tvComeca() { TV.F.comecou = true; tvProxima(); }
 function tvProxima() {
-  if (filaAvancar(TV.F)) tvChama();
+  if (TV.F.comecou && filaAvancar(TV.F)) tvChama();
   else { TV.fase = 'vazia'; if (TV.ytPronto) TV.yt.stopVideo(); tvMudou(); }
 }
 function tvChama() { TV.fase = 'chamada'; TV.falta = ESPERA; TV.vai = false; TV.pausado = false; if (TV.ytPronto) TV.yt.stopVideo(); tvMudou(); }
@@ -179,10 +182,13 @@ function tvMostraGente() { const g = tvGente(); $('#tvGenteTit').textContent = g
 function tvMudou() {
   tvSalva();
   const a = TV.F.atual, fila = filaOrdem(TV.F).map(m => ({ id: m.id, vid: m.vid, tit: m.tit, pid: m.pid, com: m.com, nome: tvNomes(m) }));
-  $('#tvVazia').hidden = TV.fase !== 'vazia'; $('#tvChamada').hidden = TV.fase !== 'chamada';
+  const pronta = !a && fila.length > 0; /* tem música e a festa ainda não começou */
+  $('#tvVazia').hidden = TV.fase !== 'vazia'; $('#tvComeca').hidden = !pronta;
+  $('#vzTit').textContent = pronta ? 'Vamos começar?' : 'Quem começa?';
+  $('#vzTxt').textContent = pronta ? `${fila.length === 1 ? '1 música na fila' : `${fila.length} músicas na fila`}. Quando todo mundo estiver pronto, toque em Começar.` : 'Aponte a câmera do celular para o QR e escolha a primeira música.'; $('#tvChamada').hidden = TV.fase !== 'chamada';
   if (a) { $('#chNome').textContent = tvNomes(a); $('#chTit').textContent = a.tit; $('#chDica').textContent = tvSozinha() ? 'A música já vai começar.' : 'Toque em "Vou cantar" no celular, senão passa para a próxima.'; }
   tvBotaoJa();
-  $('#tvQuem').textContent = a ? tvNomes(a) : ''; $('#tvTit').textContent = a ? a.tit : 'A fila está vazia';
+  $('#tvQuem').textContent = a ? tvNomes(a) : ''; $('#tvTit').textContent = a ? a.tit : pronta ? 'Esperando começar' : 'A fila está vazia';
   if (TV.fase !== 'tocando') $('#tvTit').style.setProperty('--p', '0%');
   $('#tvPausa').disabled = TV.fase !== 'tocando'; $('#tvPausa').textContent = TV.pausado ? 'Continuar' : 'Pausar'; $('#tvPula').disabled = !a;
   tvMostraGente();
@@ -198,6 +204,7 @@ function tvMudou() {
 function tvBotaoJa() { $('#chJa').textContent = `Começar (${Math.max(TV.falta, 0)})`; }
 
 $('#chJa').onclick = tvToca;
+$('#tvComeca').onclick = tvComeca;
 $('#tvPausa').onclick = tvPausa;
 $('#tvPula').onclick = () => tvProxima();
 $('#tvCheia').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast('Este navegador não deixa usar tela cheia.')); };
