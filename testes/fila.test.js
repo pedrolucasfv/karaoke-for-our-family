@@ -84,3 +84,16 @@ test('links do YouTube', () => {
     `https://music.youtube.com/watch?v=${id}`, `https://youtube.com/shorts/${id}`, `Olha essa: https://youtu.be/${id} muito boa`]) assert.equal(f.videoDoLink(l), id, l);
   for (const l of ['', 'evidências', 'https://www.youtube.com/playlist?list=PL123', 'https://youtu.be/curto']) assert.equal(f.videoDoLink(l), null, l);
 });
+
+test('nome posto na TV entra depois com o celular e mantém músicas e lugar', () => {
+  const F = sala('A', 'tv');
+  add(F, 'tv', 'T1', 'T2', 'T3'); add(F, 'A', 'A1', 'A2');
+  assert.equal(f.filaAvancar(F).tit, 'T1');
+  const antes = ver(F);
+  f.filaAssume(F, 'tv', 'cel');
+  assert.equal(ver(F), antes);
+  assert.equal(F.atual.pid, 'cel');
+  assert.equal(F.pessoas.tv, undefined);
+  assert.equal(f.filaDe(F, 'cel').length, 2);
+  assert.equal(f.filaRemover(F, 'cel', f.filaDe(F, 'cel')[0].id), true);
+});

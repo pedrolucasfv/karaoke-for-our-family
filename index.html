@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=5">
+<link rel="stylesheet" href="css/estilo.css?v=6">
 </head>
 <body>
 
@@ -34,7 +34,7 @@
 <main class="tela" id="tv">
   <div class="palco">
     <div id="player"></div>
-    <div class="aviso" id="tvVazia"><p class="letra">Quem começa?</p><p>Aponte a câmera do celular para o QR e escolha a primeira música.</p></div>
+    <div class="aviso" id="tvVazia"><p class="letra">Quem começa?</p><p>Aponte a câmera do celular para o QR e escolha a primeira música.</p><button class="bt forte abreEsc">Escolher aqui na tela</button></div>
     <div class="aviso" id="tvChamada" hidden>
       <p>Agora é a vez de</p><p class="letra" id="chNome"></p><p id="chTit"></p>
       <button class="bt forte" id="chJa"></button>
@@ -43,19 +43,40 @@
   <aside>
     <div class="entrar">
       <div id="qr" role="img" aria-label="QR para entrar na sala"></div>
-      <div><p>Entre na sala</p><p class="codigo" id="tvCod"></p><p class="fraco" id="tvGente"></p></div>
+      <div><p>Entre na sala</p><p class="codigo" id="tvCod"></p></div>
     </div>
     <p class="alerta" id="tvAlerta" hidden></p>
+    <h2 id="tvGenteTit"></h2>
+    <ul class="gente" id="tvGente"></ul>
     <h2>Próximas</h2>
     <ol class="fila" id="tvFila"></ol>
   </aside>
   <footer>
     <div class="agora"><p class="fraco" id="tvQuem"></p><p class="letra passa" id="tvTit"></p></div>
+    <button class="bt forte abreEsc">Pôr música</button>
     <button class="bt" id="tvPausa">Pausar</button>
     <button class="bt" id="tvPula">Pular</button>
     <button class="bt" id="tvCheia">Tela cheia</button>
     <button class="bt" id="tvFim">Encerrar</button>
   </footer>
+  <dialog id="escolher" aria-labelledby="escTit">
+    <div class="painel">
+      <header><h2 id="escTit">Pôr música na fila</h2><button class="bt" type="button" id="escFecha">Fechar</button></header>
+      <label for="escNome">Quem vai cantar</label>
+      <input id="escNome" maxlength="20" autocomplete="off" placeholder="Escreva ou escolha um nome">
+      <div class="linha" id="escNomes"></div>
+      <form id="formEsc">
+        <label for="escBusca">Nome da música ou do cantor</label>
+        <div class="linha"><input id="escBusca" type="search" autocomplete="off"><button class="bt forte" id="escBt">Procurar</button></div>
+      </form>
+      <p class="recado" id="escRecado" role="status"></p>
+      <ol class="fila achados" id="escAchados" hidden></ol>
+      <details id="escPorLink">
+        <summary>Pôr pelo link do YouTube</summary>
+        <form id="formEscLink" class="linha"><input id="escLink" autocomplete="off" aria-label="Link do YouTube" placeholder="https://youtu.be/…"><button class="bt">Pôr na fila</button></form>
+      </details>
+    </div>
+  </dialog>
 </main>
 
 <!-- CELULAR: pedir o nome -->
@@ -83,7 +104,7 @@
       <div class="linha"><input id="busca" type="search" enterkeyhint="search" autocomplete="off"><button class="bt forte" id="buscaBt">Procurar</button></div>
     </form>
     <p class="recado" id="celRecado" role="status"></p>
-    <ol class="fila" id="achados" hidden></ol>
+    <ol class="fila achados" id="achados" hidden></ol>
     <details id="porLink">
       <summary>Pôr pelo link do YouTube</summary>
       <form id="formLink">
@@ -93,19 +114,29 @@
       </form>
     </details>
   </section>
+  <details class="bloco" id="histBloco">
+    <summary><h2 id="histTit">Minhas músicas</h2></summary>
+    <p class="fraco">Só você vê esta lista. Ela fica guardada neste celular.</p>
+    <p id="histVazio">As músicas que você puser na fila aparecem aqui.</p>
+    <ol class="fila achados" id="hist"></ol>
+    <button class="bt" type="button" id="histMais" hidden>Mostrar mais</button>
+  </details>
+  <section class="bloco" id="celGenteBloco" hidden><h2 id="celGenteTit"></h2><ul class="gente" id="celGente"></ul></section>
   <section class="bloco"><h2 id="celFilaTit">Fila</h2><ol class="fila" id="celFila"></ol></section>
 </main>
 
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/01-fila.js?v=5"></script>
-<script src="js/02-base.js?v=5"></script>
-<script src="js/03-rede.js?v=5"></script>
-<script src="js/04-tv.js?v=5"></script>
-<script src="js/05-celular.js?v=5"></script>
-<script src="js/06-busca.js?v=5"></script>
-<script src="js/07-memoria.js?v=5"></script>
-<script src="js/08-inicio.js?v=5"></script>
+<script src="js/01-fila.js?v=6"></script>
+<script src="js/02-base.js?v=6"></script>
+<script src="js/03-rede.js?v=6"></script>
+<script src="js/04-tv.js?v=6"></script>
+<script src="js/05-celular.js?v=6"></script>
+<script src="js/06-busca.js?v=6"></script>
+<script src="js/07-memoria.js?v=6"></script>
+<script src="js/08-escolher.js?v=6"></script>
+<script src="js/09-historico.js?v=6"></script>
+<script src="js/10-inicio.js?v=6"></script>
 </body>
 </html>

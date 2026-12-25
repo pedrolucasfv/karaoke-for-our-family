@@ -17,6 +17,14 @@ let toastT = 0;
 function toast(txt) { const t = $('#toast'); t.textContent = txt; t.classList.add('vis'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('vis'), 5000); }
 const capa = vid => `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`;
 
+/* nomes de quem está na sala; longe = o celular apagou ou perdeu a conexão */
+function desenhaGente(ul, gente, max) {
+  const poe = (txt, cls) => { const li = document.createElement('li'); li.textContent = txt; li.className = cls; ul.append(li); };
+  ul.replaceChildren();
+  for (const g of gente.slice(0, max)) poe(g.longe ? `${g.nome} (ausente)` : g.nome, g.longe ? 'longe' : g.canta ? 'canta' : '');
+  if (gente.length > max) poe(`+${gente.length - max}`, 'longe');
+}
+
 /* fila na tela; ops(m) devolve os botões da linha: [símbolo, descrição, ação] */
 function desenhaFila(ol, fila, vazio, ops) {
   ol.replaceChildren();

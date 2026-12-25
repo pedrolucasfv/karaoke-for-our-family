@@ -15,6 +15,13 @@ function filaPessoa(F, pid, nome) {
   return F.pessoas[pid];
 }
 
+/* alguém cantava pelo nome posto na TV e agora entrou com o celular: leva as músicas e o lugar na rodada */
+function filaAssume(F, velho, pid) {
+  F.pessoas[pid] = F.pessoas[velho]; delete F.pessoas[velho];
+  for (const m of [F.atual, ...F.musicas]) if (m && m.pid === velho) m.pid = pid;
+  return F.pessoas[pid];
+}
+
 const filaDe = (F, pid) => F.musicas.filter(m => m.pid === pid);
 
 function filaAdd(F, pid, musica) {
@@ -72,4 +79,4 @@ function videoDoLink(txt) {
   return m ? m[1] : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaDe, filaAdd, filaOrdem, filaAvancar, filaRemover, filaSubir, videoDoLink };
+if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaAssume, filaDe, filaAdd, filaOrdem, filaAvancar, filaRemover, filaSubir, videoDoLink };

@@ -39,6 +39,12 @@ input:focus-visible,.forte:focus-visible{outline-color:#fff}
 .fila .ops .bt{padding:0;width:44px;min-height:44px}
 .fila .nada{display:block;color:var(--fraco)}
 
+.gente{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.gente li{background:var(--claro);border-radius:6px;padding:3px 10px;font-weight:600;font-size:.95rem;overflow-wrap:anywhere}
+.gente .canta{background:var(--amarelo);color:var(--tinta)}
+.gente .longe{background:none;color:var(--fraco);box-shadow:inset 0 0 0 1px var(--claro)}
+.gente:empty{display:none}
+
 /* TV */
 #tv.ativa{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(270px,25vw,420px);height:100dvh;overflow:hidden}
 .palco{position:relative;background:#000}
@@ -62,6 +68,16 @@ input:focus-visible,.forte:focus-visible{outline-color:#fff}
   #tv footer{flex-wrap:wrap;grid-row:2}.agora{flex-basis:100%}
 }
 
+/* painel da TV: fica de lado para a letra do vídeo continuar à vista */
+#escolher{margin:0 0 0 auto;width:min(100%,clamp(380px,36vw,600px));height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--fundo);color:var(--branco)}
+#escolher::backdrop{background:none}
+#escolher form{display:flex;flex-direction:column;gap:8px}
+#escolher form.linha{flex-direction:row}
+.painel{min-height:100%;padding:18px;display:flex;flex-direction:column;gap:12px}
+.painel header{display:flex;align-items:center;justify-content:space-between}
+#escNomes:empty{display:none}
+#escNomes .bt{padding:6px 12px;min-height:40px}
+
 /* celular */
 #cel header{display:flex;align-items:center;gap:12px}
 #celRede{color:var(--fraco);flex:1;text-align:right}
@@ -71,12 +87,16 @@ input:focus-visible,.forte:focus-visible{outline-color:#fff}
 .recado:empty{display:none}
 .recado{color:var(--amarelo)}
 .recado.erro{color:var(--erro)}
-#achados b{font-weight:600;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#achados small{-webkit-line-clamp:1}
-#achados .bt{padding:0 12px;min-height:44px}
-.ocupado #achados .bt{opacity:.5;pointer-events:none}
+.achados b{font-weight:600;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.achados small{-webkit-line-clamp:1}
+.fila .ops .por{width:auto;min-width:52px;padding:0 12px}
+.ocupado .achados .bt{opacity:.5;pointer-events:none}
+summary h2{display:inline}
 summary{cursor:pointer;color:var(--fraco);padding:10px 0}
 #toast{position:fixed;left:12px;right:12px;bottom:90px;width:fit-content;margin:0 auto;background:#fff;color:var(--tinta);font-weight:600;border-radius:8px;padding:12px 18px;max-width:640px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.vis{opacity:1}
 @media(max-width:760px){#toast{bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#histBloco summary{color:var(--branco);padding:0}
+#histBloco>:not(summary){margin-top:12px}
+#hist b{-webkit-line-clamp:3}

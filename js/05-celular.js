@@ -9,13 +9,13 @@ function celAbrir(cod, direto) {
   CEL.cod = cod; CEL.pid = guarda.get('pid') || sorteia(16, 'abcdefghijklmnopqrstuvwxyz0123456789'); guarda.set('pid', CEL.pid);
   CEL.nome = guarda.get('nome') || ''; CEL.entrou = false; CEL.est = CEL.add = null; CEL.visto = 0;
   history.replaceState(null, '', location.pathname);
-  $('#seuNome').value = CEL.nome; celRecado(''); celOcupado(false); buscaLimpa();
+  $('#seuNome').value = CEL.nome; celRecado(''); celOcupado(false); buscaCel.limpa();
   celConecta(); CEL.pulso = setInterval(celPulso, 5000);
   if (direto && CEL.nome) celEntra(); else show('nome');
 }
 function celEntra() { CEL.entrou = true; show('cel'); celMostra(); if (CEL.rede.ligada()) celOi(true); }
 function celSai(txt) {
-  clearInterval(CEL.pulso); if (CEL.rede) { const r = CEL.rede; CEL.rede = null; r.fecha(); }
+  clearInterval(CEL.pulso); if (CEL.rede) { if (CEL.entrou) CEL.rede.manda({ de: CEL.pid, t: 'tchau' }); const r = CEL.rede; CEL.rede = null; r.fecha(); }
   CEL.est = CEL.add = null; CEL.eraMinha = false; inicioAbre(); if (txt) toast(txt);
 }
 $('#formNome').onsubmit = e => {
@@ -56,7 +56,7 @@ function celOuve(m) {
     if (CEL.entrou && !m.nomes[eu]) celOi(true); /* a TV recarregou e ainda não sabe que estou aqui */
     if (CEL.entrou) guarda.set('sala', { cod: CEL.cod, em: Date.now() });
     CEL.est = m; celMostra(); if (CEL.add && !CEL.add.foi) celMandaAdd();
-  } else if (m.t === 'add' && m.para === eu && CEL.add && m.n === CEL.add.n) celPronto(m.ok, m.txt);
+  } else if (m.t === 'add' && m.para === eu && CEL.add && m.n === CEL.add.n) { if (m.ok && m.vid) histGuarda(m.vid, m.tit); celPronto(m.ok, m.txt); }
   else if (m.t === 'achou' && m.para === eu) { const f = CEL.perg.get(m.n); if (f) f(m.r); }
   else if (m.t === 'fim') { guarda.del('sala'); celSai('A sala foi encerrada.'); }
 }
@@ -96,6 +96,8 @@ function celMostra() {
   if (minha) { $('#celJa').hidden = s.fase !== 'chamada'; $('#celPausa').hidden = s.fase !== 'tocando'; $('#celPausa').textContent = s.pausado ? 'Continuar' : 'Pausar'; }
   if (minha && !CEL.eraMinha && navigator.vibrate) navigator.vibrate([200, 100, 200]);
   CEL.eraMinha = minha;
+  const gente = (s && s.gente) || []; $('#celGenteBloco').hidden = !gente.length; $('#celGenteTit').textContent = `Na sala (${gente.length})`; desenhaGente($('#celGente'), gente, 40);
+  histMostra();
   $('#celFilaTit').textContent = falta < 0 ? 'Fila' : falta === 0 ? 'Fila: você é o próximo nome' : `Fila: ${falta} antes de você`;
   desenhaFila($('#celFila'), fila, 'Ninguém esperando.', m => {
     if (!m.meu) return [];
