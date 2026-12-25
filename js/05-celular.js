@@ -1,11 +1,12 @@
 'use strict';
 /* CELULAR: entra na sala da TV, põe músicas e controla a própria vez */
 /* O celular dorme e perde a conexão o tempo todo; por isso ele reconecta sozinho com o mesmo pid (redeAbre), e a TV sabe que é a mesma pessoa. */
-const CEL = { cod: null, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, avisou: 0, ate: 0, tela: null, perg: new Map(), n: 0 };
+const CEL = { cod: null, casa: false, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, avisou: 0, ate: 0, tela: null, perg: new Map(), n: 0 };
 
 /* O código sai do endereço: a página reaberta cai no menu, que oferece "Voltar para a sala" (kr_sala) se ela ainda for recente.
    A conexão começa já na tela do nome, para descobrir se a sala existe antes de a pessoa digitar. */
 function celAbrir(cod, direto) {
+  casaModo(false);
   CEL.cod = cod; CEL.pid = guarda.get('pid') || sorteia(16, 'abcdefghijklmnopqrstuvwxyz0123456789'); guarda.set('pid', CEL.pid);
   CEL.nome = guarda.get('nome') || ''; CEL.entrou = false; CEL.est = CEL.add = null; CEL.visto = 0;
   history.replaceState(null, '', location.pathname);

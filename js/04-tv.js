@@ -104,16 +104,11 @@ async function tvPedido(pid, m) {
   else if (tvCanta(pid) && m.id === TV.F.atual.id) { if (m.t === 'pula') tvProxima(); else if (m.t === 'pausa') tvPausa(); else if (m.t === 'ja') tvToca(); }
 }
 
-/* confere no YouTube se o vídeo existe e se pode tocar fora de lá, e pega o título */
 async function tvAdd(pid, link, com) {
   const vid = videoDoLink(link);
   if (!vid) return { ok: false, txt: 'Esse não é um link de vídeo do YouTube.' };
-  let r;
-  try { r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + vid)}`, { signal: AbortSignal.timeout(10000) }); }
-  catch (e) { return { ok: false, txt: 'A TV não conseguiu falar com o YouTube. Tente de novo.' }; }
-  if (r.status === 401 || r.status === 403) return { ok: false, txt: 'O dono desse vídeo não deixa tocar fora do YouTube. Escolha outra versão.' };
-  if (!r.ok) return { ok: false, txt: 'Não achei esse vídeo. Confira o link.' };
-  const tit = String((await r.json().catch(() => ({}))).title || 'Música sem título').slice(0, 150);
+  const v = await videoInfo(vid); if (!v.ok) return v;
+  const tit = v.tit;
   if (!filaAdd(TV.F, pid, com && com !== pid ? { vid, tit, com } : { vid, tit })) return { ok: false, txt: `Já são ${FILA_MAX} músicas esperando nesse nome.` };
   memGuardaMusica(vid, tit);
   if (TV.fase === 'vazia') tvProxima(); else tvMudou();

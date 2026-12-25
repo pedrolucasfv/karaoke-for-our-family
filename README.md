@@ -42,7 +42,8 @@ Scripts clássicos, carregados em ordem e no mesmo escopo global (como no Duelo 
 | `js/08-escolher.js` | Pôr música pela tela da TV |
 | `js/09-historico.js` | Músicas que a pessoa já pôs, guardadas só no celular dela |
 | `js/10-sugestoes.js` | Nomes de músicas para cantar, a partir do histórico |
-| `js/11-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
+| `js/11-casa.js` | Procurar e salvar músicas fora da sala; link das favoritas (`#l=`) |
+| `js/12-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
 
 Conexão: as mensagens passam pelo Supabase Realtime, no mesmo projeto do Duelo de Blocos. Nada é gravado no banco. Ao mudar um `js/` ou `css/`, suba o `?v=` no `index.html`, senão o celular pode misturar versões.
 

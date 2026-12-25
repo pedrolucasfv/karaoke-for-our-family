@@ -18,3 +18,5 @@ $('#formCod').onsubmit = e => {
 };
 inicioAbre();
 { const cod = (new URLSearchParams(location.search).get('s') || '').toUpperCase(); if (COD_OK.test(cod)) celAbrir(cod); }
+listaRecebe();
+addEventListener('hashchange', () => { if (!TV.cod && !CEL.rede) listaRecebe(); }); /* o link foi aberto com o site já na tela */

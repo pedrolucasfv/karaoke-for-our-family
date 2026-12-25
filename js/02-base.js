@@ -17,6 +17,16 @@ let toastT = 0;
 function toast(txt) { const t = $('#toast'); t.textContent = txt; t.classList.add('vis'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('vis'), 5000); }
 const capa = vid => `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`;
 
+/* confere no YouTube se o vídeo existe e se pode tocar fora de lá, e pega o título */
+async function videoInfo(vid) {
+  let r;
+  try { r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + vid)}`, { signal: AbortSignal.timeout(10000) }); }
+  catch (e) { return { ok: false, txt: 'A TV não conseguiu falar com o YouTube. Tente de novo.' }; }
+  if (r.status === 401 || r.status === 403) return { ok: false, txt: 'O dono desse vídeo não deixa tocar fora do YouTube. Escolha outra versão.' };
+  if (!r.ok) return { ok: false, txt: 'Não achei esse vídeo. Confira o link.' };
+  return { ok: true, tit: String((await r.json().catch(() => ({}))).title || 'Música sem título').slice(0, 150) };
+}
+
 /* nomes de quem está na sala; longe = o celular apagou ou perdeu a conexão */
 function desenhaGente(ul, gente, max) {
   const poe = (txt, cls) => { const li = document.createElement('li'); li.textContent = txt; li.className = cls; ul.append(li); };

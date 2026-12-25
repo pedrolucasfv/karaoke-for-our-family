@@ -14,20 +14,22 @@ async function buscaYt(q) {
   return (j.items || []).map(i => ({ vid: i.id.videoId, tit: limpa(i.snippet.title), canal: limpa(i.snippet.channelTitle) }));
 }
 
-/* linha de música com o botão Pôr; poe(v, fim) manda para a fila e chama fim(ok) */
-function linhaMusica(v, poe) {
+/* linha de música com o botão Pôr; poe(v, fim) manda para a fila e chama fim(ok). No celular (fav) tem também a estrela, e fora da sala a capa abre o YouTube */
+function linhaMusica(v, poe, fav) {
   const li = document.createElement('li'), img = document.createElement('img'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), o = document.createElement('span'), bt = document.createElement('button');
   const posta = () => { bt.textContent = '✓'; bt.disabled = true; bt.setAttribute('aria-label', 'Já está na fila: ' + v.tit); };
   img.src = capa(v.vid); img.alt = ''; b.textContent = v.tit; s.textContent = v.canal || ''; o.className = 'ops';
   bt.type = 'button'; bt.className = 'bt forte por'; bt.textContent = 'Pôr'; bt.setAttribute('aria-label', 'Pôr na fila: ' + v.tit); bt.onclick = () => poe(v, ok => { if (ok) posta(); });
   if (v.naFila) posta();
-  o.append(bt); d.append(b, s); li.append(img, d, o); return li;
+  let capaEl = img;
+  if (fav && CEL.casa) { capaEl = document.createElement('a'); capaEl.className = 'ouvir'; capaEl.href = 'https://www.youtube.com/watch?v=' + v.vid; capaEl.target = '_blank'; capaEl.rel = 'noopener'; capaEl.setAttribute('aria-label', 'Ouvir no YouTube: ' + v.tit); capaEl.append(img); }
+  o.append(bt); if (fav) o.append(botaoFav(v)); d.append(b, s); li.append(capaEl, d, o); return li;
 }
 
-/* o: form, input, bt, lista (elementos); recado(txt, erro); sug(q) e acha(q) devolvem músicas; poe(v, fim); falhou() */
+/* o: form, input, bt, lista (elementos); recado(txt, erro); fav: com estrela; sug(q) e acha(q) devolvem músicas; poe(v, fim); falhou() */
 function buscaTela(o) {
   let vez = 0, sugT = 0, sugVez = 0; /* só a última pergunta pode mexer na tela, e uma busca vale mais que a sugestão */
-  const mostra = l => { o.lista.hidden = !l.length; o.lista.replaceChildren(...l.map(v => linhaMusica(v, o.poe))); };
+  const mostra = l => { o.lista.hidden = !l.length; o.lista.replaceChildren(...l.map(v => linhaMusica(v, o.poe, o.fav))); };
   o.input.oninput = () => {
     clearTimeout(sugT); const q = o.input.value.trim(); if (!q) { sugVez++; o.recado(''); mostra([]); } if (q.length < 2) return;
     sugT = setTimeout(async () => {
@@ -40,7 +42,7 @@ function buscaTela(o) {
     clearTimeout(sugT); const v = ++vez; o.bt.disabled = true; o.input.blur(); o.lista.hidden = true; o.recado('Procurando…');
     let lista = null, erro = '';
     try { lista = await o.acha(q); }
-    catch (x) { erro = x.limite ? 'As buscas de hoje acabaram. Dá para pôr a música pelo link do YouTube, aqui embaixo.' : 'A busca falhou. Tente de novo ou ponha a música pelo link, aqui embaixo.'; }
+    catch (x) { erro = (x.limite ? 'As buscas de hoje acabaram. ' : 'A busca falhou. ') + (CEL.casa ? (x.limite ? 'Amanhã tem mais.' : 'Tente de novo.') : 'Dá para pôr a música pelo link do YouTube, aqui embaixo.'); }
     if (v !== vez) return;
     o.bt.disabled = false;
     if (!lista) { o.recado(erro, true); o.falhou(); return; }
@@ -66,7 +68,7 @@ async function buscaSug(q) {
   return [...minhas.map(v => ({ ...v, canal: 'Das suas músicas' })), ...daTv.filter(v => !minhas.some(m => m.vid === v.vid)).map(v => ({ ...v, canal: 'Já passou pela fila' }))].slice(0, MEM_SUGESTOES);
 }
 const buscaCel = buscaTela({
-  form: $('#formBusca'), input: $('#busca'), bt: $('#buscaBt'), lista: $('#achados'), recado: celRecado, sug: buscaSug, acha: buscaAcha,
-  poe: (v, fim) => celPoe('https://youtu.be/' + v.vid, fim), falhou() { $('#porLink').open = true; },
+  form: $('#formBusca'), input: $('#busca'), bt: $('#buscaBt'), lista: $('#achados'), recado: celRecado, fav: true, sug: buscaSug, acha: buscaAcha,
+  poe: (v, fim) => celPoe('https://youtu.be/' + v.vid, fim), falhou() { if (!CEL.casa) $('#porLink').open = true; },
 });
 $('#abreYt').onclick = () => { const q = $('#busca').value.trim(); window.open(q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(comKaraoke(q)) : 'https://www.youtube.com/', '_blank', 'noopener'); };

@@ -1,27 +1,48 @@
 'use strict';
-/* HISTÓRICO: as músicas que a pessoa já pôs na fila. Fica só neste celular: não vai para a TV nem para os outros */
+/* HISTÓRICO: as músicas que a pessoa já pôs na fila ou salvou com a estrela. Fica só neste celular: não vai para a TV nem para os outros */
 const HIST_MAX = 200, HIST_PAGINA = 8;
 let histVe = HIST_PAGINA, histTela = '';
-const histLe = () => guarda.get('hist') || []; /* da mais recente para a mais antiga; fav = favorita */
+const histLe = () => guarda.get('hist') || []; /* da mais recente para a mais antiga; fav = favorita; n = vezes que foi para a fila (0 = só salva) */
 const histOrdena = l => [...l.filter(v => v.fav), ...l.filter(v => !v.fav)]; /* favoritas em cima, e as últimas a cair quando enche */
 
+function histSalva(l) {
+  const fica = new Set(histOrdena(l).slice(0, HIST_MAX));
+  guarda.set('hist', l.filter(x => fica.has(x))); histMostra(); favPinta(); sugAtualiza();
+}
 function histGuarda(vid, tit) {
   const l = histLe(), v = l.find(x => x.vid === vid);
-  const nova = [{ vid, tit, n: (v ? v.n : 0) + 1, em: Date.now(), fav: !!(v && v.fav) }, ...l.filter(x => x.vid !== vid)], fica = new Set(histOrdena(nova).slice(0, HIST_MAX));
-  guarda.set('hist', nova.filter(x => fica.has(x))); histMostra(); sugAtualiza();
+  histSalva([{ vid, tit, n: (v ? v.n : 0) + 1, em: Date.now(), fav: !!(v && v.fav) }, ...l.filter(x => x.vid !== vid)]);
+}
+/* favorita sem mexer nas vezes; a mesma música não entra duas vezes */
+function favSalva(novas) {
+  const l = histLe(), vids = new Set(novas.map(v => v.vid)), nas = new Map(l.map(v => [v.vid, v]));
+  histSalva([...novas.map(v => ({ n: 0, em: Date.now(), ...nas.get(v.vid), vid: v.vid, tit: v.tit, fav: true })), ...l.filter(v => !vids.has(v.vid))]);
+}
+function favTroca(v) {
+  const l = histLe(), ja = l.find(x => x.vid === v.vid);
+  if (!ja || !ja.fav) favSalva([v]);
+  else histSalva(l.map(x => x === ja ? { ...x, fav: false } : x).filter(x => x.fav || x.n > 0)); /* só estava salva: sai da lista */
+}
+/* a mesma música pode estar na busca e na lista: as estrelas mudam juntas */
+function favPinta() {
+  const favs = new Set(histLe().filter(v => v.fav).map(v => v.vid));
+  document.querySelectorAll('#cel .fav').forEach(b => { const v = favs.has(b.dataset.vid); b.textContent = v ? '★' : '☆'; b.setAttribute('aria-pressed', v); });
+}
+function botaoFav(v) {
+  const f = document.createElement('button'), sim = histLe().some(x => x.vid === v.vid && x.fav);
+  f.type = 'button'; f.className = 'bt fav'; f.dataset.vid = v.vid; f.title = 'Favorita'; f.textContent = sim ? '★' : '☆'; f.setAttribute('aria-pressed', sim); f.setAttribute('aria-label', 'Favorita: ' + v.tit);
+  f.onclick = () => favTroca({ vid: v.vid, tit: v.tit }); return f;
 }
 function histMostra() {
   const l = histOrdena(histLe()), s = CEL.est, naFila = s ? [s.atual, ...s.fila].filter(m => m && m.meu).map(m => m.vid) : [];
-  const k = JSON.stringify([l.map(v => [v.vid, v.fav]), naFila, histVe]); if (k === histTela) return; histTela = k; /* a TV manda estado a toda hora */
+  const k = JSON.stringify([l.map(v => [v.vid, v.fav, v.n]), naFila, histVe, CEL.casa]); if (k === histTela) return; histTela = k; /* a TV manda estado a toda hora */
   $('#histTit').textContent = l.length ? `Minhas músicas (${l.length})` : 'Minhas músicas';
-  $('#histVazio').hidden = l.length > 0; $('#histMais').hidden = l.length <= histVe;
+  $('#histVazio').hidden = l.length > 0; $('#histMais').hidden = l.length <= histVe; $('#histCopia').hidden = !l.some(v => v.fav);
   $('#hist').replaceChildren(...l.slice(0, histVe).map(v => {
-    const li = linhaMusica({ ...v, canal: v.n > 1 ? `${v.n} vezes` : '', naFila: naFila.includes(v.vid) }, (x, fim) => celPoe('https://youtu.be/' + x.vid, fim)), f = document.createElement('button'), x = document.createElement('button');
-    f.type = 'button'; f.className = 'bt fav'; f.textContent = v.fav ? '★' : '☆'; f.title = 'Favorita'; f.setAttribute('aria-pressed', !!v.fav); f.setAttribute('aria-label', 'Favorita: ' + v.tit);
-    f.onclick = () => { guarda.set('hist', histLe().map(m => m.vid === v.vid ? { ...m, fav: !m.fav } : m)); histMostra(); sugAtualiza(); };
-    x.type = 'button'; x.className = 'bt'; x.textContent = '✕'; x.title = 'Apagar do histórico'; x.setAttribute('aria-label', 'Apagar do histórico: ' + v.tit);
-    x.onclick = () => { guarda.set('hist', histLe().filter(m => m.vid !== v.vid)); histMostra(); sugAtualiza(); };
-    li.querySelector('.ops').append(f, x); return li;
+    const li = linhaMusica({ ...v, canal: v.n > 1 ? `${v.n} vezes` : v.n ? '' : 'Ainda não cantou', naFila: naFila.includes(v.vid) }, (x, fim) => celPoe('https://youtu.be/' + x.vid, fim), true), x = document.createElement('button');
+    x.type = 'button'; x.className = 'bt'; x.textContent = '✕'; x.title = 'Apagar da lista'; x.setAttribute('aria-label', 'Apagar da lista: ' + v.tit);
+    x.onclick = () => histSalva(histLe().filter(m => m.vid !== v.vid));
+    li.querySelector('.ops').append(x); return li;
   }));
 }
 $('#histMais').onclick = () => { histVe += 20; histMostra(); };
