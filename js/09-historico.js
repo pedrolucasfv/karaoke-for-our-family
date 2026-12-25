@@ -14,7 +14,7 @@ function histMostra() {
   $('#histTit').textContent = l.length ? `Minhas músicas (${l.length})` : 'Minhas músicas';
   $('#histVazio').hidden = l.length > 0; $('#histMais').hidden = l.length <= histVe;
   $('#hist').replaceChildren(...l.slice(0, histVe).map(v => {
-    const li = linhaMusica({ ...v, canal: v.n > 1 ? `Você já pôs ${v.n} vezes` : '', naFila: naFila.includes(v.vid) }, (x, fim) => celPoe('https://youtu.be/' + x.vid, fim)), x = document.createElement('button');
+    const li = linhaMusica({ ...v, canal: v.n > 1 ? `${v.n} vezes` : '', naFila: naFila.includes(v.vid) }, (x, fim) => celPoe('https://youtu.be/' + x.vid, fim)), x = document.createElement('button');
     x.type = 'button'; x.className = 'bt'; x.textContent = '✕'; x.title = 'Apagar do histórico'; x.setAttribute('aria-label', 'Apagar do histórico: ' + v.tit);
     x.onclick = () => { guarda.set('hist', histLe().filter(m => m.vid !== v.vid)); histMostra(); };
     li.querySelector('.ops').append(x); return li;
