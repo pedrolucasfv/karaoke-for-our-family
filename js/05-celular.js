@@ -9,7 +9,7 @@ function celAbrir(cod, direto) {
   CEL.cod = cod; CEL.pid = guarda.get('pid') || sorteia(16, 'abcdefghijklmnopqrstuvwxyz0123456789'); guarda.set('pid', CEL.pid);
   CEL.nome = guarda.get('nome') || ''; CEL.entrou = false; CEL.est = CEL.add = null; CEL.visto = 0;
   history.replaceState(null, '', location.pathname);
-  $('#seuNome').value = CEL.nome; celRecado(''); $('#addBt').disabled = false;
+  $('#seuNome').value = CEL.nome; celRecado(''); celOcupado(false); buscaLimpa();
   celConecta(); CEL.pulso = setInterval(celPulso, 5000);
   if (direto && CEL.nome) celEntra(); else show('nome');
 }
@@ -56,7 +56,7 @@ function celOuve(m) {
     if (CEL.entrou && !m.nomes[eu]) celOi(true); /* a TV recarregou e ainda não sabe que estou aqui */
     if (CEL.entrou) guarda.set('sala', { cod: CEL.cod, em: Date.now() });
     CEL.est = m; celMostra(); if (CEL.add && !CEL.add.foi) celMandaAdd();
-  } else if (m.t === 'add' && m.para === eu && CEL.add && m.n === CEL.add.n) { CEL.add = null; $('#addBt').disabled = false; celRecado(m.txt, !m.ok); if (m.ok) $('#link').value = ''; }
+  } else if (m.t === 'add' && m.para === eu && CEL.add && m.n === CEL.add.n) celPronto(m.ok, m.txt);
   else if (m.t === 'fim') { guarda.del('sala'); celSai('A sala foi encerrada.'); }
 }
 function celManda(obj) { if (!celLigado() || !CEL.rede.manda({ de: CEL.pid, ...obj })) toast('Sem conexão com a TV agora.'); }
@@ -64,15 +64,18 @@ function celRecado(txt, erro) { $('#celRecado').textContent = txt; $('#celRecado
 
 /* voltando do YouTube a conexão pode ter caído: o pedido espera ela voltar */
 function celMandaAdd() { if (celLigado()) CEL.add.foi = CEL.rede.manda({ de: CEL.pid, t: 'add', n: CEL.add.n, link: CEL.add.link }); }
+/* põe na fila; fim(ok) avisa quem pediu (a busca marca o resultado) */
+function celPoe(link, fim) {
+  if (CEL.add) return;
+  const n = Date.now(); CEL.add = { n, link, foi: false, fim }; celOcupado(true); celRecado('Mandando para a TV…'); celMandaAdd();
+  setTimeout(() => { if (CEL.add && CEL.add.n === n) celPronto(false, 'A TV não respondeu. Veja na fila se a música entrou.'); }, 20000);
+}
+function celPronto(ok, txt) { const { fim } = CEL.add; CEL.add = null; celOcupado(false); celRecado(txt, !ok); toast(txt); fim(ok); }
+function celOcupado(v) { $('#cel').classList.toggle('ocupado', v); $('#addBt').disabled = v; }
 $('#formLink').onsubmit = e => {
   e.preventDefault(); const link = $('#link').value.trim();
   if (!videoDoLink(link)) { celRecado(link ? 'Esse não é um link de vídeo do YouTube.' : 'Cole o link da música primeiro.', true); return; }
-  const n = Date.now(); CEL.add = { n, link, foi: false }; $('#addBt').disabled = true; celRecado('Mandando para a TV…'); celMandaAdd();
-  setTimeout(() => { if (CEL.add && CEL.add.n === n) { CEL.add = null; $('#addBt').disabled = false; celRecado('A TV não respondeu. Veja na fila se a música entrou.', true); } }, 20000);
-};
-$('#formBusca').onsubmit = e => {
-  e.preventDefault(); const q = $('#busca').value.trim(); if (!q) { $('#busca').focus(); return; }
-  window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(/karaok/i.test(q) ? q : q + ' karaoke')}`, '_blank', 'noopener');
+  celPoe(link, ok => { if (ok) $('#link').value = ''; });
 };
 
 function celMostra() {

@@ -68,8 +68,15 @@ input:focus-visible,.forte:focus-visible{outline-color:#fff}
 #cel .vez{display:flex;flex-direction:column;gap:8px}
 #cel .minha .letra{color:var(--amarelo)}
 #cel .vez .linha{margin-top:8px}
-.recado{min-height:1.4em;color:var(--amarelo)}
+.recado:empty{display:none}
+.recado{color:var(--amarelo)}
 .recado.erro{color:var(--erro)}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:var(--tinta);font-weight:600;border-radius:8px;padding:12px 18px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#achados b{font-weight:600;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#achados small{-webkit-line-clamp:1}
+#achados .bt{padding:0 12px;min-height:44px}
+.ocupado #achados .bt{opacity:.5;pointer-events:none}
+summary{cursor:pointer;color:var(--fraco);padding:10px 0}
+#toast{position:fixed;left:12px;right:12px;bottom:90px;width:fit-content;margin:0 auto;background:#fff;color:var(--tinta);font-weight:600;border-radius:8px;padding:12px 18px;max-width:640px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.vis{opacity:1}
+@media(max-width:760px){#toast{bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

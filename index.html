@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=3">
+<link rel="stylesheet" href="css/estilo.css?v=4">
 </head>
 <body>
 
@@ -79,14 +79,19 @@
   <section class="bloco">
     <h2>Pôr música na fila</h2>
     <form id="formBusca">
-      <label for="busca">1. Ache a música no YouTube, toque em Compartilhar e em Copiar link</label>
-      <div class="linha"><input id="busca" type="search" placeholder="Nome da música ou cantor"><button class="bt">Procurar</button></div>
+      <label for="busca">Nome da música ou do cantor</label>
+      <div class="linha"><input id="busca" type="search" enterkeyhint="search" autocomplete="off"><button class="bt forte" id="buscaBt">Procurar</button></div>
     </form>
-    <form id="formLink">
-      <label for="link">2. Volte aqui e cole o link</label>
-      <div class="linha"><input id="link" autocomplete="off" placeholder="https://youtu.be/…"><button class="bt forte" id="addBt">Pôr na fila</button></div>
-      <p class="recado" id="celRecado" role="status"></p>
-    </form>
+    <p class="recado" id="celRecado" role="status"></p>
+    <ol class="fila" id="achados" hidden></ol>
+    <details id="porLink">
+      <summary>Pôr pelo link do YouTube</summary>
+      <form id="formLink">
+        <label for="link">No YouTube, toque em Compartilhar, em Copiar link, e cole aqui</label>
+        <div class="linha"><input id="link" autocomplete="off" placeholder="https://youtu.be/…"><button class="bt" id="addBt">Pôr na fila</button></div>
+        <button class="bt" type="button" id="abreYt">Abrir o YouTube</button>
+      </form>
+    </details>
   </section>
   <section class="bloco"><h2 id="celFilaTit">Fila</h2><ol class="fila" id="celFila"></ol></section>
 </main>
@@ -94,11 +99,12 @@
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/01-fila.js?v=3"></script>
-<script src="js/02-base.js?v=3"></script>
-<script src="js/03-rede.js?v=3"></script>
-<script src="js/04-tv.js?v=3"></script>
-<script src="js/05-celular.js?v=3"></script>
-<script src="js/06-inicio.js?v=3"></script>
+<script src="js/01-fila.js?v=4"></script>
+<script src="js/02-base.js?v=4"></script>
+<script src="js/03-rede.js?v=4"></script>
+<script src="js/04-tv.js?v=4"></script>
+<script src="js/05-celular.js?v=4"></script>
+<script src="js/06-busca.js?v=4"></script>
+<script src="js/07-inicio.js?v=4"></script>
 </body>
 </html>
