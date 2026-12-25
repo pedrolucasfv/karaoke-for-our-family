@@ -227,3 +227,6 @@ li #leOutra{max-height:none;padding-bottom:0}
   #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
 #cod::placeholder{text-transform:none;letter-spacing:0;font-weight:500}
+#procura.ativa{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;font-size:1.15rem}
+#prCod{font-size:5rem}
+#prSai{margin-top:12px}

@@ -3,6 +3,9 @@
 A versão atual aparece no rodapé do menu. Cada vez que algo novo vai para o site, o número sobe aqui e em `VERSAO` (`js/02-base.js`); quem faz isso é `node ferramentas/subir-versao.js 1.x`.
 Número grande (1.x) = novidade; número depois do segundo ponto (1.4.1) = correção pequena.
 
+## 1.13.1 · 25/12/2026
+- 🚪 **Sala fechada:** "Voltar para a sala" só aparece se a sala ainda estiver aberta, e o site confere isso antes de pedir o nome. Quem estava numa sala que fechou volta para o início.
+
 ## 1.13 · 25/12/2026
 - 📜 **Letra junto com a prévia:** nas listas, a letra abre dentro da própria música e o vídeo continua tocando.
 - 🗂️ **Celular em três abas:** Fila, Procurar e Minhas. Uma linha no topo mostra quem está cantando, e a tela vai sozinha para a Fila quando chega a sua vez.

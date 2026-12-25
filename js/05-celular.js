@@ -1,10 +1,11 @@
 'use strict';
 /* CELULAR: entra na sala da TV, põe músicas e controla a própria vez */
 /* O celular dorme e perde a conexão o tempo todo; por isso ele reconecta sozinho com o mesmo pid (redeAbre), e a TV sabe que é a mesma pessoa. */
-const CEL = { cod: null, casa: false, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, avisou: 0, ate: 0, tela: null, troca: null, recebido: 0, aba: '', chegou: false, menu: 0, perg: new Map(), n: 0 };
+const CEL = { cod: null, casa: false, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, avisou: 0, ate: 0, tela: null, procura: 0, direto: false, troca: null, recebido: 0, aba: '', chegou: false, menu: 0, perg: new Map(), n: 0 };
 
-/* O código sai do endereço: a página reaberta cai no menu, que oferece "Voltar para a sala" (kr_sala) se ela ainda for recente.
-   A conexão começa já na tela do nome, para descobrir se a sala existe antes de a pessoa digitar. */
+/* O código sai do endereço: a página reaberta cai no menu, que oferece "Voltar para a sala" (kr_sala) se ela ainda estiver aberta.
+   Primeiro procura a sala (#procura); só pede o nome ou entra depois que a TV responde. */
+const PROCURA = 6000, SEM_TV = 90000; /* ms sem resposta: ao procurar, a sala não existe; já dentro, a TV foi fechada */
 function celAbrir(cod, direto) {
   casaModo(false);
   CEL.cod = cod; CEL.pid = guarda.get('pid') || sorteia(16, 'abcdefghijklmnopqrstuvwxyz0123456789'); guarda.set('pid', CEL.pid);
@@ -12,8 +13,16 @@ function celAbrir(cod, direto) {
   history.replaceState(null, '', location.pathname);
   $('#seuNome').value = CEL.nome; celRecado(''); celOcupado(false); buscaCel.limpa(); CEL.avisou = 0; celTroca(null); $('#celNota').hidden = true; $('#com').value = ''; $('#comNome').value = ''; celComMudou();
   celConecta(); CEL.pulso = setInterval(celPulso, 5000);
-  if (direto && CEL.nome) celEntra(); else show('nome');
+  CEL.direto = !!CEL.nome && (direto || (guarda.get('sala') || {}).cod === cod);
+  $('#prCod').textContent = cod; $('#prTxt').textContent = 'Procurando a sala'; show('procura'); CEL.procura = setInterval(celProcura, 1500);
 }
+function celProcura() {
+  if (!CEL.rede.ligada()) { if (Date.now() - CEL.desde > 5000) $('#prTxt').textContent = 'Sem internet. Tentando entrar na sala'; return; }
+  $('#prTxt').textContent = 'Procurando a sala';
+  if (Date.now() - CEL.desde > PROCURA) celSai(`A sala ${CEL.cod} não está aberta. Confira o código na TV.`); else celOi(true);
+}
+function celAchou() { clearInterval(CEL.procura); CEL.procura = 0; if (CEL.direto) celEntra(); else show('nome'); }
+$('#prSai').onclick = () => celSai();
 /* abas: fila (quem canta, a fila e a sala), procurar e minhas. O vídeo e a letra abertos fecham ao trocar */
 function celAba(a) {
   previaFecha(); CEL.aba = $('#cel').dataset.aba = a; scrollTo(0, 0);
@@ -23,8 +32,8 @@ document.querySelectorAll('#celAbas button').forEach(b => { b.onclick = () => ce
 $('#celMini').onclick = () => celAba('fila'); $('#celVaiPor').onclick = () => celAba('procurar');
 function celEntra() { CEL.entrou = true; CEL.chegou = false; sugAtualiza(); show('cel'); celAba('procurar'); celMostra(); if (CEL.rede.ligada()) celOi(true); }
 function celSai(txt) {
-  clearInterval(CEL.pulso); if (CEL.rede) { if (CEL.entrou) CEL.rede.manda({ de: CEL.pid, t: 'tchau' }); const r = CEL.rede; CEL.rede = null; r.fecha(); }
-  CEL.est = CEL.add = null; CEL.eraMinha = false; document.title = 'Karaokê da Família'; celAcesa(false); inicioAbre(); if (txt) toast(txt);
+  clearInterval(CEL.pulso); clearInterval(CEL.procura); CEL.procura = 0; if (CEL.rede) { if (CEL.entrou) CEL.rede.manda({ de: CEL.pid, t: 'tchau' }); const r = CEL.rede; CEL.rede = null; r.fecha(); }
+  CEL.est = CEL.add = null; CEL.eraMinha = false; document.title = 'Karaokê da Família'; celAcesa(false); inicioAbre(); if (txt) { toast(txt); INI.desde = 0; $('#voltarSala').hidden = true; } /* acabou de não responder: não diz que está conferindo */
 }
 $('#formNome').onsubmit = e => {
   e.preventDefault(); CEL.nome = $('#seuNome').value.trim(); if (!CEL.nome) return;
@@ -43,11 +52,11 @@ function celConecta() {
   CEL.rede = redeAbre(CEL.cod, celOuve, ligada => { if (!CEL.rede && !ligada) return; CEL.desde = Date.now(); if (ligada) celOi(true); else celRede('Sem internet. Tentando…'); });
 }
 function celPulso() {
-  if (!CEL.rede.ligada()) return;
+  if (CEL.procura || !CEL.rede.ligada()) return;
   if (celLigado()) { if (++CEL.seg % 3 === 0) celOi(false); return; } /* de 15 em 15 s diz que está aqui */
-  /* nunca ouviu a TV: a sala não existe ou já fechou */
-  if (!CEL.visto && Date.now() - CEL.desde > 9000) { if ((guarda.get('sala') || {}).cod === CEL.cod) guarda.del('sala'); celSai(`A sala ${CEL.cod} não está aberta. Confira o código na TV.`); return; }
-  if (Date.now() - CEL.desde > 4000) celRede(CEL.visto ? 'A TV não responde. Tentando…' : 'Procurando a sala…');
+  /* com internet e sem a TV: ela foi fechada. Se voltar, o menu mostra de novo o botão da sala */
+  if (Date.now() - CEL.visto > SEM_TV && Date.now() - CEL.desde > 12000) { celSai(`A sala ${CEL.cod} foi fechada ou a TV ficou sem internet.`); return; }
+  if (Date.now() - CEL.desde > 4000) celRede('A TV não responde. Tentando…');
   celOi(true);
 }
 document.addEventListener('visibilitychange', () => {
@@ -58,6 +67,7 @@ document.addEventListener('visibilitychange', () => {
 function celOuve(m) {
   if (!m.tv) return;
   CEL.visto = Date.now(); const eu = apelido(CEL.pid);
+  if (CEL.procura && m.t !== 'fim') celAchou();
   if (CEL.est || m.t === 'est') celRede(`Sala ${CEL.cod}`);
   if (m.t === 'est') {
     for (const x of [m.atual, ...m.fila]) if (x) { x.meu = x.dono === eu; x.junto = x.com === eu; }
