@@ -130,3 +130,15 @@ test('dueto gasta só a vez de quem pôs, e o par pode sair', () => {
   assert.equal(f.filaSaiDueto(F, 'B2', d.id), true);
   assert.equal(ver(F), 'D B1'); assert.equal(F.musicas[0].com, undefined);
 });
+
+test('cantar depois: vai para o fim da rodada, ou da seguinte, sem perder a música', () => {
+  const F = sala('A', 'B', 'C');
+  add(F, 'A', 'A1', 'A2'); add(F, 'B', 'B1', 'B2'); add(F, 'C', 'C1');
+  f.filaAvancar(F); f.filaDevolve(F);
+  assert.equal(ver(F), 'B1 C1 A1 B2 A2');
+  assert.equal(f.filaDepois(F, 'B'), true); /* ainda na fila */
+  assert.equal(ver(F), 'C1 A1 B1 A2 B2');
+  f.filaAvancar(F); f.filaAvancar(F); f.filaDepois(F, 'B'); /* último da rodada */
+  assert.equal(ver(F), 'A2 B1 B2');
+  assert.equal(f.filaDepois(F, 'C'), false);
+});

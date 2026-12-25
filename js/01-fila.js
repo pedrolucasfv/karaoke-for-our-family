@@ -56,15 +56,24 @@ function filaAvancar(F) {
   return m;
 }
 
-/* chamada e não respondeu: na primeira vez a música volta para depois de quem falta cantar nesta rodada (ou, se não falta ninguém, na próxima);
-   na segunda, sai da fila. Devolve se ela voltou. */
-function filaFaltou(F) {
-  const { rodada, ordem, ...m } = F.atual, p = F.pessoas[m.pid]; F.atual = null;
-  if (m.faltou) return false;
-  const outra = filaOrdem(F).find(x => x.pid !== m.pid);
-  if (outra && outra.rodada === F.rodada) p.ult = F.rodada - 1;
-  p.ordem = ++F.seq; F.musicas.unshift({ ...m, faltou: true });
+/* a pessoa vai para depois de quem falta cantar na mesma rodada que ela; se não falta ninguém, para o fim da rodada seguinte */
+function filaDepois(F, pid) {
+  const o = filaOrdem(F), i = o.findIndex(m => m.pid === pid), p = F.pessoas[pid];
+  if (i < 0) return false;
+  if (!o.slice(i + 1).some(m => m.pid !== pid && m.rodada === o[i].rodada)) p.ult = o[i].rodada;
+  p.ordem = ++F.seq;
   return true;
+}
+/* foi chamada e a música volta para a fila, para depois dos outros */
+function filaDevolve(F, marca) {
+  const { rodada, ordem, ...m } = F.atual; F.atual = null;
+  F.pessoas[m.pid].ult = F.rodada - 1; F.musicas.unshift({ ...m, ...marca });
+  filaDepois(F, m.pid);
+}
+/* não respondeu: na primeira vez a música volta; na segunda, sai da fila. Devolve se ela voltou */
+function filaFaltou(F) {
+  if (F.atual.faltou) { F.atual = null; return false; }
+  filaDevolve(F, { faltou: true }); return true;
 }
 
 /* dueto: a música é de quem pôs (pid) e gasta a vez só dessa pessoa; com = quem canta junto, que pode sair do dueto */
@@ -97,4 +106,4 @@ function videoDoLink(txt) {
   return m ? m[1] : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaAssume, filaDe, filaAdd, filaOrdem, filaAvancar, filaFaltou, filaCanta, filaSaiDueto, filaRemover, filaSubir, videoDoLink };
+if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaAssume, filaDe, filaAdd, filaOrdem, filaAvancar, filaDepois, filaDevolve, filaFaltou, filaCanta, filaSaiDueto, filaRemover, filaSubir, videoDoLink };

@@ -33,4 +33,10 @@ function memEsquece(vid) {
   guarda.set('memBuscas', memLe('memBuscas').map(x => ({ ...x, r: x.r.filter(v => v.vid !== vid) })).filter(x => x.r.length));
 }
 
-if (typeof module !== 'undefined') module.exports = { chaveBusca, memCombina };
+/* sorteia uma música para quem está sem ideia; evita as que já tocaram hoje e a última sorteada, enquanto houver outra */
+function memSorteia(musicas, tocadas, ultima, acaso) {
+  const outras = musicas.filter(m => m.vid !== ultima), novas = outras.filter(m => !tocadas.includes(m.vid)), l = novas.length ? novas : outras.length ? outras : musicas;
+  return l[Math.floor(acaso * l.length)] || null;
+}
+
+if (typeof module !== 'undefined') module.exports = { chaveBusca, memCombina, memSorteia };

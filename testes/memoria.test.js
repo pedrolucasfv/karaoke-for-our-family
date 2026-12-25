@@ -17,3 +17,11 @@ test('sugestões: todas as palavras, mais usadas primeiro', () => {
   assert.deepEqual(memCombina(m, 'boate rosa'), []);
   assert.deepEqual(memCombina(m, ' '), []);
 });
+
+test('sorteio evita as de hoje e a última, enquanto houver outra', () => {
+  const { memSorteia } = require('../js/07-memoria.js'), m = ['a', 'b', 'c'].map(vid => ({ vid }));
+  for (const x of [0, 0.5, 0.99]) assert.equal(memSorteia(m, ['a'], 'b', x).vid, 'c');
+  assert.notEqual(memSorteia(m, ['a', 'b', 'c'], 'b', 0.5).vid, 'b');
+  assert.equal(memSorteia([m[0]], ['a'], 'a', 0.9).vid, 'a');
+  assert.equal(memSorteia([], [], '', 0.5), null);
+});

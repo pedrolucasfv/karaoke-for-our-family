@@ -1,9 +1,9 @@
 'use strict';
 /* TV: cria a sala, é a dona da fila, toca os vídeos e manda o estado para os celulares */
 const ESPERA = 15; /* segundos para a pessoa confirmar no celular que vai cantar */
-const SEM_SINAL = 40000, VIVA = 10, LONGE = 30 * 60000; /* ms sem ouvir um celular; de quantos em quantos segundos a TV diz que está viva; ms que um ausente continua na lista da sala */
+const SEM_SINAL = 40000, VIVA = 10, SEM_IDEIA = 30, LONGE = 30 * 60000; /* ms sem ouvir um celular; de quantos em quantos segundos a TV diz que está viva; segundos de fila vazia até sortear uma música; ms que um ausente continua na lista da sala */
 /* fase: 'vazia' | 'chamada' (contagem com o nome de quem vai cantar) | 'tocando' */
-const TV = { cod: null, F: null, fase: 'vazia', falta: 0, vai: false, pausado: false, rede: null, id: '', con: new Map(), yt: null, ytPronto: false, tick: 0, seg: 0 };
+const TV = { cod: null, F: null, fase: 'vazia', falta: 0, vai: false, livre: null, ultLivre: '', semLivre: false, vazio: 0, pausado: false, rede: null, id: '', con: new Map(), yt: null, ytPronto: false, tick: 0, seg: 0 };
 /* con: pid -> última vez que o celular deu sinal */
 
 function tvSalva() { guarda.set('tv', { cod: TV.cod, F: TV.F, em: Date.now() }); }
@@ -15,7 +15,7 @@ const tvTemMusica = pid => tvCanta(pid) || TV.F.musicas.some(m => filaCanta(m, p
 function tvGente() {
   const F = TV.F;
   return Object.entries(F.pessoas)
-    .filter(([pid, p]) => TV.con.has(pid) || (!p.saiu && Date.now() - (p.visto || 0) < LONGE) || (p.tv && tvTemMusica(pid)))
+    .filter(([pid, p]) => !p.todos && (TV.con.has(pid) || (!p.saiu && Date.now() - (p.visto || 0) < LONGE) || (p.tv && tvTemMusica(pid))))
     .map(([pid, p]) => ({ nome: p.nome, dono: apelido(pid), longe: !p.tv && !TV.con.has(pid), canta: tvCanta(pid) }))
     .sort((a, b) => a.longe - b.longe);
 }
@@ -63,7 +63,7 @@ function tvOuve(m) {
   if (m.t === 'tem') TV.rede.manda({ tv: 1, t: 'viva' });
   else if (m.t === 'oi') {
     const nova = !TV.con.has(pid); let p = TV.F.pessoas[pid]; const chegou = !p || p.saiu;
-    if (!p) { const n = tvLimpaNome(m.nome).toLowerCase(), velho = Object.keys(TV.F.pessoas).find(x => TV.F.pessoas[x].tv && tvNome(x).toLowerCase() === n); if (velho) { p = filaAssume(TV.F, velho, pid); delete p.tv; } }
+    if (!p) { const n = tvLimpaNome(m.nome).toLowerCase(), velho = Object.keys(TV.F.pessoas).find(x => TV.F.pessoas[x].tv && tvNome(x).toLowerCase() === n); if (velho) { p = filaAssume(TV.F, velho, pid); delete p.tv; delete p.todos; } }
     const nome = tvNomeLivre(pid, m.nome), mudou = nova || m.quer || !p || p.nome !== nome;
     TV.con.set(pid, Date.now()); if (mudou) p = filaPessoa(TV.F, pid, nome);
     p.visto = Date.now(); delete p.saiu;
@@ -97,6 +97,9 @@ async function tvPedido(pid, m) {
   else if (m.t === 'guarda') memGuardaBusca(m.q, m.r);
   else if (m.t === 'rem') { if (filaRemover(TV.F, pid, m.id) || filaSaiDueto(TV.F, pid, m.id)) tvMudou(); }
   else if (m.t === 'sobe') { if (filaSubir(TV.F, pid, m.id)) tvMudou(); }
+  else if (m.t === 'depois') tvDepois(pid, m.id);
+  else if (m.t === 'livre') { if (!TV.livre) tvSorteia(); }
+  else if (m.t === 'eu') tvPegaLivre(pid, m.vid);
   /* o id evita que um toque atrasado pule a música da pessoa seguinte */
   else if (tvCanta(pid) && m.id === TV.F.atual.id) { if (m.t === 'pula') tvProxima(); else if (m.t === 'pausa') tvPausa(); else if (m.t === 'ja') tvToca(); }
 }
@@ -117,6 +120,40 @@ async function tvAdd(pid, link, com) {
   return { ok: true, txt: `Na fila${com && com !== pid ? ` em dueto com ${tvNome(com)}` : ''}: ${tit}`, vid, tit };
 }
 
+/* ---------- intervalo, vez para depois e música com cantor livre ---------- */
+/* no intervalo a música que está tocando termina, mas ninguém é chamado e nenhuma contagem anda */
+const tvParada = () => !!TV.F.intervalo && TV.fase !== 'tocando';
+function tvIntervalo() {
+  TV.F.intervalo = !TV.F.intervalo;
+  if (TV.F.intervalo) { TV.livre = null; if (TV.fase === 'tocando') toast('Quando esta música acabar, a festa entra em intervalo.'); }
+  if (!TV.F.intervalo && TV.fase === 'chamada') tvChama(); else tvMudou();
+}
+const tvAvisa = (pid, txt, mais) => TV.rede.manda({ tv: 1, t: 'aviso', para: apelido(pid), txt, ...mais });
+/* vale para quem está sendo chamado e para o próximo da fila; sem mais ninguém, não há para onde passar */
+function tvDepois(pid, id) {
+  const F = TV.F, a = F.atual, prox = filaOrdem(F)[0];
+  if (TV.fase === 'chamada' && a.id === id && filaCanta(a, pid)) { if (F.musicas.some(m => m.pid !== a.pid)) { filaDevolve(F); tvProxima(); } }
+  else if (prox && prox.id === id && filaCanta(prox, pid) && F.musicas.some(m => m.pid !== prox.pid)) { filaDepois(F, prox.pid); tvMudou(); }
+  else return;
+  tvAvisa(pid, 'Tudo bem! Sua música ficou para depois.');
+}
+function tvSorteia() {
+  if (TV.fase !== 'vazia' || TV.F.musicas.length || tvParada()) return;
+  const m = memSorteia(memLe('memMusicas'), TV.F.tocadas || [], TV.ultLivre, Math.random()); if (!m) return;
+  TV.livre = { vid: m.vid, tit: m.tit }; TV.ultLivre = m.vid; tvMudou();
+}
+function tvPegaLivre(pid, vid) {
+  const m = TV.livre;
+  if (!m || m.vid !== vid) { if (!tvCanta(pid)) tvAvisa(pid, 'Essa música já foi. Alguém tocou antes de você.'); return; }
+  TV.livre = null; filaAdd(TV.F, pid, m); memGuardaMusica(m.vid, m.tit);
+  tvAvisa(pid, 'A música é sua!', m); tvProxima();
+}
+function tvTodos() {
+  const m = TV.livre; if (!m) return;
+  const { pid } = tvPessoaDaTv('Todo mundo'); TV.F.pessoas[pid].todos = true;
+  TV.F.comecou = true; TV.livre = null; filaAdd(TV.F, pid, m); tvProxima();
+}
+
 /* ---------- andamento ---------- */
 /* a primeira música espera alguém tocar em Começar na TV; depois disso a fila anda sozinha, mesmo que esvazie no meio da festa */
 function tvComeca() { TV.F.comecou = true; tvProxima(); }
@@ -131,20 +168,23 @@ function tvPrazo() {
   if (TV.vai || tvSozinha()) { tvToca(); return; }
   const a = TV.F.atual, quem = tvNomes(a) + (a.com ? ' não responderam' : ' não respondeu'), volta = filaFaltou(TV.F);
   toast(volta ? `${quem}. A música volta mais tarde.` : `${quem} de novo. A música saiu da fila.`);
-  for (const p of [a.pid, a.com]) if (p) TV.rede.manda({ tv: 1, t: 'faltou', para: apelido(p), txt: volta ? 'Você não confirmou e perdeu a vez. A música volta mais tarde.' : 'Você não confirmou de novo. A música saiu da fila.' });
+  for (const p of [a.pid, a.com]) if (p) tvAvisa(p, volta ? 'Você não confirmou e perdeu a vez. A música volta mais tarde.' : 'Você não confirmou de novo. A música saiu da fila.');
   tvProxima();
 }
 function tvToca() {
-  if (TV.fase !== 'chamada') return;
+  if (TV.fase !== 'chamada' || tvParada()) return;
   TV.vai = true;
   if (!TV.ytPronto) { toast('Carregando o YouTube…'); TV.falta = 2; return; }
-  TV.fase = 'tocando'; TV.pausado = false; TV.yt.loadVideoById(TV.F.atual.vid); tvMudou();
+  TV.fase = 'tocando'; TV.pausado = false; TV.semLivre = false; TV.F.tocadas = [...(TV.F.tocadas || []), TV.F.atual.vid].slice(-200); TV.yt.loadVideoById(TV.F.atual.vid); tvMudou();
 }
 function tvPausa() {
   if (TV.fase === 'tocando') { if (TV.pausado) TV.yt.playVideo(); else TV.yt.pauseVideo(); }
 }
 function tvTick() {
-  if (TV.fase === 'chamada' && --TV.falta <= 0) tvPrazo();
+  if (TV.fase === 'chamada' && !tvParada() && --TV.falta <= 0) tvPrazo();
+  /* a festa parou por falta de ideia: sorteia sozinha uma vez */
+  TV.vazio = TV.fase === 'vazia' && TV.F.comecou && !TV.livre && !TV.semLivre && !tvParada() ? TV.vazio + 1 : 0;
+  if (TV.vazio >= SEM_IDEIA) { TV.vazio = 0; tvSorteia(); }
   if (TV.fase === 'chamada') tvBotaoJa();
   if (TV.fase === 'tocando' && TV.ytPronto) { const d = TV.yt.getDuration(); $('#tvTit').style.setProperty('--p', d ? `${100 * TV.yt.getCurrentTime() / d}%` : '0%'); }
   for (const [pid, visto] of TV.con) if (Date.now() - visto > SEM_SINAL) { TV.con.delete(pid); tvMudou(); }
@@ -182,10 +222,16 @@ function tvMostraGente() { const g = tvGente(); $('#tvGenteTit').textContent = g
 function tvMudou() {
   tvSalva();
   const a = TV.F.atual, fila = filaOrdem(TV.F).map(m => ({ id: m.id, vid: m.vid, tit: m.tit, pid: m.pid, com: m.com, nome: tvNomes(m) }));
+  if (TV.fase !== 'vazia' || fila.length) TV.livre = null;
+  const parada = tvParada(), livre = TV.livre, temLivre = TV.fase === 'vazia' && !fila.length && !parada && memLe('memMusicas').length > 0;
+  $('#tvParada').hidden = !parada; $('#tvLivre').hidden = !livre; $('#tvSorteia').hidden = !temLivre;
+  $('#paTxt').textContent = a ? `Na volta, quem canta é ${tvNomes(a)}.` : 'Enquanto isso, podem ir pondo músicas na fila.';
+  if (livre) { $('#liTit').textContent = livre.tit; $('#liCapa').src = capa(livre.vid); }
+  $('#tvPara').disabled = !TV.F.comecou; $('#tvPara').textContent = TV.F.intervalo ? (parada ? 'Voltar' : 'Cancelar intervalo') : 'Intervalo';
   const pronta = !a && fila.length > 0; /* tem música e a festa ainda não começou */
-  $('#tvVazia').hidden = TV.fase !== 'vazia'; $('#tvComeca').hidden = !pronta;
+  $('#tvVazia').hidden = TV.fase !== 'vazia' || parada || !!livre; $('#tvComeca').hidden = !pronta;
   $('#vzTit').textContent = pronta ? 'Vamos começar?' : 'Quem começa?';
-  $('#vzTxt').textContent = pronta ? `${fila.length === 1 ? '1 música na fila' : `${fila.length} músicas na fila`}. Quando todo mundo estiver pronto, toque em Começar.` : 'Aponte a câmera do celular para o QR e escolha a primeira música.'; $('#tvChamada').hidden = TV.fase !== 'chamada';
+  $('#vzTxt').textContent = pronta ? `${fila.length === 1 ? '1 música na fila' : `${fila.length} músicas na fila`}. Quando todo mundo estiver pronto, toque em Começar.` : 'Aponte a câmera do celular para o QR e escolha a primeira música.'; $('#tvChamada').hidden = TV.fase !== 'chamada' || parada;
   if (a) { $('#chNome').textContent = tvNomes(a); $('#chTit').textContent = a.tit; $('#chDica').textContent = tvSozinha() ? 'A música já vai começar.' : 'Toque em "Vou cantar" no celular, senão passa para a próxima.'; }
   tvBotaoJa();
   $('#tvQuem').textContent = a ? tvNomes(a) : ''; $('#tvTit').textContent = a ? a.tit : pronta ? 'Esperando começar' : 'A fila está vazia';
@@ -194,7 +240,7 @@ function tvMudou() {
   tvMostraGente();
   desenhaFila($('#tvFila'), fila, 'Ninguém esperando.', m => [['✕', 'Tirar da fila', () => { if (filaRemover(TV.F, null, m.id)) tvMudou(); }]]);
   TV.rede.manda({
-    tv: 1, t: 'est', fase: TV.fase, falta: TV.falta, pausado: TV.pausado,
+    tv: 1, t: 'est', fase: TV.fase, falta: TV.falta, parada, livre, temLivre, pausado: TV.pausado,
     nomes: Object.fromEntries([...TV.con.keys()].map(pid => [apelido(pid), tvNome(pid)])),
     gente: tvGente(),
     atual: a && { id: a.id, vid: a.vid, tit: a.tit, nome: tvNomes(a), dono: apelido(a.pid), com: a.com && apelido(a.com) },
@@ -205,6 +251,10 @@ function tvBotaoJa() { $('#chJa').textContent = `Começar (${Math.max(TV.falta, 
 
 $('#chJa').onclick = tvToca;
 $('#tvComeca').onclick = tvComeca;
+$('#tvPara').onclick = $('#paVolta').onclick = tvIntervalo;
+$('#tvSorteia').onclick = $('#liOutra').onclick = tvSorteia;
+$('#liTodos').onclick = tvTodos;
+$('#liNao').onclick = () => { TV.livre = null; TV.semLivre = true; tvMudou(); };
 $('#tvPausa').onclick = tvPausa;
 $('#tvPula').onclick = () => tvProxima();
 $('#tvCheia').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast('Este navegador não deixa usar tela cheia.')); };

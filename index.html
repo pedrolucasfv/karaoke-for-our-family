@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=9">
+<link rel="stylesheet" href="css/estilo.css?v=10">
 </head>
 <body>
 
@@ -34,7 +34,13 @@
 <main class="tela" id="tv">
   <div class="palco">
     <div id="player"></div>
-    <div class="aviso" id="tvVazia"><p class="letra" id="vzTit"></p><p id="vzTxt"></p><button class="bt forte" id="tvComeca" hidden>Começar</button><button class="bt abreEsc">Escolher aqui na tela</button></div>
+    <div class="aviso" id="tvVazia"><p class="letra" id="vzTit"></p><p id="vzTxt"></p><button class="bt forte" id="tvComeca" hidden>Começar</button><div class="linha"><button class="bt abreEsc">Escolher aqui na tela</button><button class="bt" id="tvSorteia" hidden>Sem ideia? Sortear uma</button></div></div>
+    <div class="aviso" id="tvLivre" hidden>
+      <p>Quem canta esta?</p><img id="liCapa" alt=""><p class="letra" id="liTit"></p>
+      <p>Quem quiser cantar, toque em "Eu canto!" no celular.</p>
+      <div class="linha"><button class="bt forte" id="liTodos">Todo mundo canta</button><button class="bt" id="liOutra">Outra música</button><button class="bt" id="liNao">Agora não</button></div>
+    </div>
+    <div class="aviso" id="tvParada" hidden><p class="letra">Intervalo</p><p id="paTxt"></p><button class="bt forte" id="paVolta">Voltar para a festa</button></div>
     <div class="aviso" id="tvChamada" hidden>
       <p>Agora é a vez de</p><p class="letra" id="chNome"></p><p id="chTit"></p><p class="fraco" id="chDica"></p>
       <button class="bt forte" id="chJa"></button>
@@ -56,6 +62,7 @@
     <button class="bt forte abreEsc">Pôr música</button>
     <button class="bt" id="tvPausa">Pausar</button>
     <button class="bt" id="tvPula">Pular</button>
+    <button class="bt" id="tvPara">Intervalo</button>
     <button class="bt" id="tvCheia">Tela cheia</button>
     <button class="bt" id="tvFim">Encerrar</button>
   </footer>
@@ -99,6 +106,9 @@
     <p class="fraco" id="celQuem"></p><p class="letra" id="celTit"></p>
     <p class="prox" id="celProx" hidden>Você é o próximo! Fique com o celular na mão.</p>
     <div class="linha" id="celCtl" hidden><button class="bt forte" id="celJa"></button><button class="bt" id="celPausa">Pausar</button><button class="bt" id="celPula">Pular minha música</button></div>
+    <button class="bt" id="celDepois" hidden>Agora não, cantar depois</button>
+    <button class="bt forte" id="celEu" hidden>Eu canto!</button>
+    <button class="bt" id="celSorteia" hidden>Sem ideia? Sortear uma música</button>
   </section>
   <section class="bloco">
     <h2>Pôr música na fila</h2>
@@ -139,16 +149,16 @@
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/01-fila.js?v=9"></script>
-<script src="js/02-base.js?v=9"></script>
-<script src="js/03-rede.js?v=9"></script>
-<script src="js/04-tv.js?v=9"></script>
-<script src="js/05-celular.js?v=9"></script>
-<script src="js/06-busca.js?v=9"></script>
-<script src="js/07-memoria.js?v=9"></script>
-<script src="js/08-escolher.js?v=9"></script>
-<script src="js/09-historico.js?v=9"></script>
-<script src="js/10-sugestoes.js?v=9"></script>
-<script src="js/11-inicio.js?v=9"></script>
+<script src="js/01-fila.js?v=10"></script>
+<script src="js/02-base.js?v=10"></script>
+<script src="js/03-rede.js?v=10"></script>
+<script src="js/04-tv.js?v=10"></script>
+<script src="js/05-celular.js?v=10"></script>
+<script src="js/06-busca.js?v=10"></script>
+<script src="js/07-memoria.js?v=10"></script>
+<script src="js/08-escolher.js?v=10"></script>
+<script src="js/09-historico.js?v=10"></script>
+<script src="js/10-sugestoes.js?v=10"></script>
+<script src="js/11-inicio.js?v=10"></script>
 </body>
 </html>
