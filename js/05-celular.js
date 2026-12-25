@@ -1,7 +1,7 @@
 'use strict';
 /* CELULAR: entra na sala da TV, põe músicas e controla a própria vez */
 /* O celular dorme e perde a conexão o tempo todo; por isso ele reconecta sozinho com o mesmo pid (redeAbre), e a TV sabe que é a mesma pessoa. */
-const CEL = { cod: null, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false };
+const CEL = { cod: null, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, perg: new Map(), n: 0 };
 
 /* O código sai do endereço: a página reaberta cai no menu, que oferece "Voltar para a sala" (kr_sala) se ela ainda for recente.
    A conexão começa já na tela do nome, para descobrir se a sala existe antes de a pessoa digitar. */
@@ -57,9 +57,17 @@ function celOuve(m) {
     if (CEL.entrou) guarda.set('sala', { cod: CEL.cod, em: Date.now() });
     CEL.est = m; celMostra(); if (CEL.add && !CEL.add.foi) celMandaAdd();
   } else if (m.t === 'add' && m.para === eu && CEL.add && m.n === CEL.add.n) celPronto(m.ok, m.txt);
+  else if (m.t === 'achou' && m.para === eu) { const f = CEL.perg.get(m.n); if (f) f(m.r); }
   else if (m.t === 'fim') { guarda.del('sala'); celSai('A sala foi encerrada.'); }
 }
 function celManda(obj) { if (!celLigado() || !CEL.rede.manda({ de: CEL.pid, ...obj })) toast('Sem conexão com a TV agora.'); }
+/* pergunta à memória da TV; sem resposta a tempo (ou TV com versão antiga) = null */
+function celPergunta(t, q, ms) {
+  return new Promise(ok => {
+    const n = ++CEL.n, fim = r => { clearTimeout(limite); CEL.perg.delete(n); ok(r || null); }, limite = setTimeout(fim, ms);
+    CEL.perg.set(n, fim); if (!celLigado() || !CEL.rede.manda({ de: CEL.pid, t, n, q })) fim(null);
+  });
+}
 function celRecado(txt, erro) { $('#celRecado').textContent = txt; $('#celRecado').classList.toggle('erro', !!erro); }
 
 /* voltando do YouTube a conexão pode ter caído: o pedido espera ela voltar */

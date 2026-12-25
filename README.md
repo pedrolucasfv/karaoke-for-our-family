@@ -28,7 +28,8 @@ Scripts clássicos, carregados em ordem e no mesmo escopo global (como no Duelo 
 | `js/04-tv.js` | Sala, player do YouTube, andamento. A TV é a dona do estado |
 | `js/05-celular.js` | Controle no celular |
 | `js/06-busca.js` | Busca de músicas no YouTube |
-| `js/07-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
+| `js/07-memoria.js` | Buscas e músicas guardadas na TV por 30 dias |
+| `js/08-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
 
 Conexão: as mensagens passam pelo Supabase Realtime, no mesmo projeto do Duelo de Blocos. Nada é gravado no banco. Ao mudar um `js/` ou `css/`, suba o `?v=` no `index.html`, senão o celular pode misturar versões.
 

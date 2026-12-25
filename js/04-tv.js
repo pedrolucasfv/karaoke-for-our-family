@@ -19,11 +19,12 @@ function tvAbrir(salva) {
 }
 
 function tvLink() { return `${location.origin}${location.pathname}?s=${TV.cod}`; }
+const tvTeste = () => /^(localhost|[\d.]+|\[.*\])$/.test(location.hostname);
 function tvQr() {
   const q = qrcode(0, 'M'); q.addData(tvLink()); q.make();
   $('#qr').innerHTML = q.createSvgTag({ scalable: true, margin: 0 }); $('#tvCod').textContent = TV.cod;
   /* em IP/localhost o YouTube responde erro 150 para a maioria dos vídeos com direitos autorais; num domínio publicado eles tocam */
-  if (/^(localhost|[\d.]+|\[.*\])$/.test(location.hostname)) tvAlerta('Endereço só de teste: aqui o YouTube recusa a maioria das músicas. Para valer, abra o karaokê pelo site publicado.');
+  if (tvTeste()) tvAlerta('Endereço só de teste: aqui o YouTube recusa a maioria das músicas. Para valer, abra o karaokê pelo site publicado.');
 }
 function tvAlerta(txt) { $('#tvAlerta').hidden = !txt; $('#tvAlerta').textContent = txt || ''; }
 
@@ -61,7 +62,10 @@ async function tvPedido(pid, m) {
   const minhaVez = TV.F.atual && TV.F.atual.pid === pid;
   if (m.t === 'add') {
     const r = await tvAdd(pid, m.link); TV.rede.manda({ tv: 1, t: 'add', para: apelido(pid), n: m.n, ...r });
-  } else if (m.t === 'rem') { if (filaRemover(TV.F, pid, m.id)) tvMudou(); }
+  } else if (m.t === 'busca') { const b = memBusca(m.q); TV.rede.manda({ tv: 1, t: 'achou', para: apelido(pid), n: m.n, r: b && { em: b.em, r: b.r } }); }
+  else if (m.t === 'sug') TV.rede.manda({ tv: 1, t: 'achou', para: apelido(pid), n: m.n, r: memCombina(memLe('memMusicas'), m.q).map(({ vid, tit }) => ({ vid, tit })) });
+  else if (m.t === 'guarda') memGuardaBusca(m.q, m.r);
+  else if (m.t === 'rem') { if (filaRemover(TV.F, pid, m.id)) tvMudou(); }
   else if (m.t === 'sobe') { if (filaSubir(TV.F, pid, m.id)) tvMudou(); }
   /* o id evita que um toque atrasado pule a música da pessoa seguinte */
   else if (minhaVez && m.id === TV.F.atual.id) { if (m.t === 'pula') tvProxima(); else if (m.t === 'pausa') tvPausa(); else if (m.t === 'ja') tvToca(); }
@@ -78,6 +82,7 @@ async function tvAdd(pid, link) {
   if (!r.ok) return { ok: false, txt: 'Não achei esse vídeo. Confira o link.' };
   const tit = String((await r.json().catch(() => ({}))).title || 'Música sem título').slice(0, 150);
   if (!filaAdd(TV.F, pid, { vid, tit })) return { ok: false, txt: `Você já tem ${FILA_MAX} músicas esperando.` };
+  memGuardaMusica(vid, tit);
   if (TV.fase === 'vazia') tvProxima(); else tvMudou();
   return { ok: true, txt: `Na fila: ${tit}` };
 }
@@ -115,7 +120,11 @@ function tvYt() {
           if (e.data === YT.PlayerState.ENDED) tvProxima();
           else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.PLAYING) { const p = e.data === YT.PlayerState.PAUSED; if (p !== TV.pausado) { TV.pausado = p; tvMudou(); } }
         },
-        onError: () => { if (TV.fase !== 'tocando') return; toast(`"${TV.F.atual.tit}" não toca aqui. Indo para a próxima.`); tvProxima(); },
+        onError: e => {
+          if (TV.fase !== 'tocando') return;
+          if ([100, 101, 150].includes(e.data) && !tvTeste()) memEsquece(TV.F.atual.vid);
+          toast(`"${TV.F.atual.tit}" não toca aqui. Indo para a próxima.`); tvProxima();
+        },
         onAutoplayBlocked: () => toast('Clique no vídeo para o som começar.'),
       },
     });
