@@ -106,3 +106,9 @@ summary{cursor:pointer;color:var(--fraco);padding:10px 0}
 .fila .ops .fav{font-size:1.3rem}
 .fav[aria-pressed=true]{color:var(--amarelo)}
 .prox{background:var(--amarelo);color:var(--tinta);font-weight:700;border-radius:8px;padding:12px}
+h3{font:600 1rem var(--txt)}
+#sug{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#sugNomes .bt{text-align:left;padding:8px 14px;line-height:1.2;max-width:100%}
+#sugNomes small{display:block;color:var(--fraco);font-weight:500}
+#sugMais{background:none;color:var(--fraco);padding:0}
+#achados:not([hidden])~#sug{display:none}

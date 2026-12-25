@@ -13,7 +13,7 @@ function celAbrir(cod, direto) {
   celConecta(); CEL.pulso = setInterval(celPulso, 5000);
   if (direto && CEL.nome) celEntra(); else show('nome');
 }
-function celEntra() { CEL.entrou = true; show('cel'); celMostra(); if (CEL.rede.ligada()) celOi(true); }
+function celEntra() { CEL.entrou = true; sugAtualiza(); show('cel'); celMostra(); if (CEL.rede.ligada()) celOi(true); }
 function celSai(txt) {
   clearInterval(CEL.pulso); if (CEL.rede) { if (CEL.entrou) CEL.rede.manda({ de: CEL.pid, t: 'tchau' }); const r = CEL.rede; CEL.rede = null; r.fecha(); }
   CEL.est = CEL.add = null; CEL.eraMinha = false; celAcesa(false); inicioAbre(); if (txt) toast(txt);

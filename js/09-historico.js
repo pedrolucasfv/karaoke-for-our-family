@@ -8,7 +8,7 @@ const histOrdena = l => [...l.filter(v => v.fav), ...l.filter(v => !v.fav)]; /* 
 function histGuarda(vid, tit) {
   const l = histLe(), v = l.find(x => x.vid === vid);
   const nova = [{ vid, tit, n: (v ? v.n : 0) + 1, em: Date.now(), fav: !!(v && v.fav) }, ...l.filter(x => x.vid !== vid)], fica = new Set(histOrdena(nova).slice(0, HIST_MAX));
-  guarda.set('hist', nova.filter(x => fica.has(x))); histMostra();
+  guarda.set('hist', nova.filter(x => fica.has(x))); histMostra(); sugAtualiza();
 }
 function histMostra() {
   const l = histOrdena(histLe()), s = CEL.est, naFila = s ? [s.atual, ...s.fila].filter(m => m && m.meu).map(m => m.vid) : [];
@@ -18,9 +18,9 @@ function histMostra() {
   $('#hist').replaceChildren(...l.slice(0, histVe).map(v => {
     const li = linhaMusica({ ...v, canal: v.n > 1 ? `${v.n} vezes` : '', naFila: naFila.includes(v.vid) }, (x, fim) => celPoe('https://youtu.be/' + x.vid, fim)), f = document.createElement('button'), x = document.createElement('button');
     f.type = 'button'; f.className = 'bt fav'; f.textContent = v.fav ? '★' : '☆'; f.title = 'Favorita'; f.setAttribute('aria-pressed', !!v.fav); f.setAttribute('aria-label', 'Favorita: ' + v.tit);
-    f.onclick = () => { guarda.set('hist', histLe().map(m => m.vid === v.vid ? { ...m, fav: !m.fav } : m)); histMostra(); };
+    f.onclick = () => { guarda.set('hist', histLe().map(m => m.vid === v.vid ? { ...m, fav: !m.fav } : m)); histMostra(); sugAtualiza(); };
     x.type = 'button'; x.className = 'bt'; x.textContent = '✕'; x.title = 'Apagar do histórico'; x.setAttribute('aria-label', 'Apagar do histórico: ' + v.tit);
-    x.onclick = () => { guarda.set('hist', histLe().filter(m => m.vid !== v.vid)); histMostra(); };
+    x.onclick = () => { guarda.set('hist', histLe().filter(m => m.vid !== v.vid)); histMostra(); sugAtualiza(); };
     li.querySelector('.ops').append(f, x); return li;
   }));
 }

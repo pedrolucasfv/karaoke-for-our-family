@@ -1,0 +1,26 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+global.chaveBusca = require('../js/07-memoria.js').chaveBusca;
+global.$ = () => ({}); /* o arquivo liga um botão ao carregar */
+const s = require('../js/10-sugestoes.js');
+
+test('título do vídeo vira nome de música e cantor', () => {
+  assert.equal(s.sugLimpa('KARAOKÊ - Ana Carolina - Garganta (Ao Vivo) | HD'), 'Ana Carolina Garganta');
+  assert.equal(s.sugLimpa('Videogame - Letrado'), 'Videogame Letrado');
+  assert.equal(s.sugNome('Garganta (Ao Vivo) [2001]'), 'Garganta');
+  assert.equal(s.sugNome('Love Me Do - Remastered 2009'), 'Love Me Do');
+});
+
+test('o cantor escolhido precisa aparecer no título', () => {
+  const r = (artistId, artistName, trackName) => ({ artistId, artistName, trackName });
+  assert.equal(s.sugEscolhe('Não Quero Dinheiro - Tim Maia', [r(1, 'Ivete Sangalo', 'Não Quero Dinheiro'), r(2, 'Tim Maia', 'Não Quero Dinheiro (Ao Vivo)')]).artistId, 2);
+  assert.equal(s.sugEscolhe('Bohemian Rhapsody karaokê', [r(3, 'Karaoke Hits', 'Bohemian Rhapsody'), r(4, 'Queen', 'Bohemian Rhapsody')]).artistId, 4);
+  assert.equal(s.sugEscolhe('Parabéns da vovó', [r(5, 'Alguém', 'Outra')]), null);
+});
+
+test('mistura os cantores e tira o repetido e o já cantado', () => {
+  const c = [{ nome: 'Queen', musicas: ['Bohemian Rhapsody', 'We Will Rock You', 'Radio Ga Ga'] }, { nome: 'Tim', musicas: ['Gostava Tanto de Você', 'We will rock you', 'Azul da Cor / Você'] }];
+  assert.deepEqual(s.sugMistura(c, ['Queen - Bohemian Rhapsody']).map(x => x.nome), ['We Will Rock You', 'Gostava Tanto de Você', 'Radio Ga Ga']);
+  assert.deepEqual(s.sugMistura([], []), []);
+});

@@ -35,10 +35,13 @@ Scripts clássicos, carregados em ordem e no mesmo escopo global (como no Duelo 
 | `js/07-memoria.js` | Buscas e músicas guardadas na TV por 30 dias |
 | `js/08-escolher.js` | Pôr música pela tela da TV |
 | `js/09-historico.js` | Músicas que a pessoa já pôs, guardadas só no celular dela |
-| `js/10-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
+| `js/10-sugestoes.js` | Nomes de músicas para cantar, a partir do histórico |
+| `js/11-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
 
 Conexão: as mensagens passam pelo Supabase Realtime, no mesmo projeto do Duelo de Blocos. Nada é gravado no banco. Ao mudar um `js/` ou `css/`, suba o `?v=` no `index.html`, senão o celular pode misturar versões.
 
 Busca: YouTube Data API, 100 buscas grátis por dia para todo mundo junto. A chave em `js/06-busca.js` é pública de propósito: no Google Cloud ela só vale para este site e para essa API, por isso a busca não funciona em `localhost`. Se o endereço do site mudar, atualize a restrição.
+
+Sugestões: o celular pergunta ao catálogo aberto do iTunes (sem chave) quem canta as músicas do histórico e quais são as mais ouvidas desse cantor. Só os títulos vão para lá, e o resultado fica guardado no celular por 30 dias.
 
 Testes da fila: `node --test testes/`

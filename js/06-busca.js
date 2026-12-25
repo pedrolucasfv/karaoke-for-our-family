@@ -29,7 +29,7 @@ function buscaTela(o) {
   let vez = 0, sugT = 0, sugVez = 0; /* só a última pergunta pode mexer na tela, e uma busca vale mais que a sugestão */
   const mostra = l => { o.lista.hidden = !l.length; o.lista.replaceChildren(...l.map(v => linhaMusica(v, o.poe))); };
   o.input.oninput = () => {
-    clearTimeout(sugT); const q = o.input.value.trim(); if (q.length < 2) return;
+    clearTimeout(sugT); const q = o.input.value.trim(); if (!q) { sugVez++; o.recado(''); mostra([]); } if (q.length < 2) return;
     sugT = setTimeout(async () => {
       const v = vez, s = ++sugVez, l = await o.sug(q);
       if (v === vez && s === sugVez && l.length) { o.recado(''); mostra(l); }
