@@ -20,7 +20,7 @@ function memBusca(q) { return memLe('memBuscas').find(x => x.q === chaveBusca(q)
 function memGuardaBusca(q, r) {
   const k = chaveBusca(q).slice(0, 100); if (!k || !Array.isArray(r)) return;
   /* veio de um celular: só passa o que tem cara de resultado */
-  const limpo = r.slice(0, 12).filter(v => v && /^[\w-]{11}$/.test(v.vid)).map(v => ({ vid: v.vid, tit: String(v.tit || '').slice(0, 150), canal: String(v.canal || '').slice(0, 80) }));
+  const limpo = r.slice(0, 12).filter(v => v && /^[\w-]{11}$/.test(v.vid)).map(v => ({ vid: v.vid, tit: String(v.tit || '').slice(0, 150), canal: String(v.canal || '').slice(0, 80), ...(v.dur > 0 && v.dur < 86400 && { dur: Math.round(v.dur) }) }));
   if (limpo.length) guarda.set('memBuscas', [{ q: k, em: Date.now(), r: limpo }, ...memLe('memBuscas').filter(x => x.q !== k)].slice(0, MEM_BUSCAS));
 }
 function memGuardaMusica(vid, tit) {
@@ -32,6 +32,14 @@ function memEsquece(vid) {
   guarda.set('memMusicas', memLe('memMusicas').filter(x => x.vid !== vid));
   guarda.set('memBuscas', memLe('memBuscas').map(x => ({ ...x, r: x.r.filter(v => v.vid !== vid) })).filter(x => x.r.length));
 }
+
+/* votos de "ficou boa essa versão?": { vid: { pessoa: 1 ou -1 } }, um por pessoa; os vídeos votados há mais tempo saem primeiro */
+function memVota(vid, pid, boa) {
+  if (!/^[\w-]{11}$/.test(vid)) return;
+  const n = guarda.get('memNotas') || {}, v = { ...n[vid], [apelido(pid)]: boa ? 1 : -1 }; delete n[vid];
+  guarda.set('memNotas', Object.fromEntries([...Object.entries(n), [vid, v]].slice(-500)));
+}
+function memSaldos() { const n = guarda.get('memNotas') || {}; return vid => Object.values(n[vid] || {}).reduce((a, b) => a + b, 0); }
 
 /* sorteia uma música para quem está sem ideia; evita as que já tocaram hoje e a última sorteada, enquanto houver outra */
 function memSorteia(musicas, tocadas, ultima, acaso) {

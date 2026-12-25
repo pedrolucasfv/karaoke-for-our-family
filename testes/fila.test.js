@@ -142,3 +142,16 @@ test('cantar depois: vai para o fim da rodada, ou da seguinte, sem perder a mús
   assert.equal(ver(F), 'A2 B1 B2');
   assert.equal(f.filaDepois(F, 'C'), false);
 });
+
+test('trocar a música mantém o lugar e o dueto; só a própria', () => {
+  const F = sala('A', 'B');
+  const m = f.filaAdd(F, 'A', { tit: 'A1', dur: 100, com: 'B' }); add(F, 'B', 'B1');
+  assert.equal(f.filaTroca(F, 'B', m.id, { tit: 'X' }), false);
+  assert.equal(f.filaTroca(F, 'A', m.id, { tit: 'X' }), true);
+  assert.equal(ver(F), 'X B1'); assert.equal(m.com, 'B'); assert.equal(m.dur, undefined);
+});
+
+test('espera: resto da atual, as da frente e a troca de cantor', () => {
+  assert.equal(f.filaEspera([{ dur: 100 }, {}, {}], 0, 60), 80);
+  assert.equal(f.filaEspera([{ dur: 100 }, {}, {}], 2, -5), 20 + 120 + 260);
+});

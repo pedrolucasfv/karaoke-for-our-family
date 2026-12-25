@@ -100,10 +100,20 @@ function filaSubir(F, pid, id) {
   return true;
 }
 
+/* outra música no mesmo lugar da fila; o dueto continua */
+function filaTroca(F, pid, id, musica) {
+  const m = F.musicas.find(x => x.id === id && x.pid === pid); if (!m) return false;
+  delete m.dur; Object.assign(m, musica); return true;
+}
+
+/* segundos até a música na posição i da fila: o que resta da atual, mais as da frente, mais a troca de cantor de cada uma */
+const TROCA_SEG = 20, DUR_MEDIA = 240; /* DUR_MEDIA: quando ainda não se sabe a duração */
+const filaEspera = (fila, i, resta) => fila.slice(0, i).reduce((s, m) => s + (m.dur || DUR_MEDIA) + TROCA_SEG, Math.max(0, resta) + TROCA_SEG);
+
 /* aceita o link sozinho ou no meio de um texto compartilhado */
 function videoDoLink(txt) {
   const m = String(txt || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/i);
   return m ? m[1] : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaAssume, filaDe, filaAdd, filaOrdem, filaAvancar, filaDepois, filaDevolve, filaFaltou, filaCanta, filaSaiDueto, filaRemover, filaSubir, videoDoLink };
+if (typeof module !== 'undefined') module.exports = { FILA_MAX, filaNova, filaPessoa, filaAssume, filaDe, filaAdd, filaOrdem, filaAvancar, filaDepois, filaDevolve, filaFaltou, filaCanta, filaSaiDueto, filaRemover, filaSubir, filaTroca, filaEspera, videoDoLink };

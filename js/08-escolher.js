@@ -24,7 +24,10 @@ async function escPoe(link, fim) {
 const buscaTv = buscaTela({
   form: $('#formEsc'), input: $('#escBusca'), bt: $('#escBt'), lista: $('#escAchados'), recado: escRecado,
   sug: async q => memCombina(memLe('memMusicas'), q).map(v => ({ ...v, canal: 'Já passou pela fila' })),
-  async acha(q) { const b = memBusca(q); if (b) return b.r; const r = await buscaYt(comKaraoke(q)); memGuardaBusca(q, r); return r; },
+  async acha(q) {
+    const b = memBusca(q), antes = b ? b.r : await buscaYt(comKaraoke(q)), r = await comDuracao(antes); if (!b || r !== antes) memGuardaBusca(q, r);
+    return comNotas(r, memSaldos());
+  },
   poe: (v, fim) => escPoe('https://youtu.be/' + v.vid, fim), falhou() { $('#escPorLink').open = true; },
 });
 $('#formEscLink').onsubmit = e => { e.preventDefault(); escPoe($('#escLink').value.trim(), ok => { if (ok) $('#escLink').value = ''; }); };

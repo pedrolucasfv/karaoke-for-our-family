@@ -14,6 +14,25 @@ async function buscaYt(q) {
   return (j.items || []).map(i => ({ vid: i.id.videoId, tit: limpa(i.snippet.title), canal: limpa(i.snippet.channelTitle) }));
 }
 
+/* ---------- duração ---------- */
+/* é outra consulta, que não entra nas 100 buscas (cabem milhares por dia). Se falhar, só não mostra */
+const durSeg = iso => { const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || ''); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+const durTxt = s => { const d = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}:${d(m)}:${d(s % 60)}` : `${m}:${d(s % 60)}`; };
+async function ytDuracoes(vids) {
+  try {
+    const u = new URLSearchParams({ part: 'contentDetails', id: vids.slice(0, 50).join(','), fields: 'items(id,contentDetails/duration)', key: YT_KEY });
+    const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + u, { signal: AbortSignal.timeout(6000) }); if (!r.ok) return {};
+    return Object.fromEntries((await r.json()).items.map(i => [i.id, durSeg(i.contentDetails.duration)]));
+  } catch (e) { return {}; }
+}
+async function comDuracao(l) {
+  const faltam = l.filter(v => !v.dur).map(v => v.vid); if (!faltam.length) return l;
+  const d = await ytDuracoes(faltam); return l.map(v => d[v.vid] ? { ...v, dur: d[v.vid] } : v);
+}
+
+/* aprovadas em cima, reprovadas embaixo, o resto na ordem do YouTube; saldo(vid) = votos bons menos ruins */
+const comNotas = (l, saldo) => l.map(v => ({ ...v, nota: Math.sign(saldo(v.vid) || 0) })).sort((a, b) => b.nota - a.nota);
+
 /* prévia dentro da lista, uma de cada vez. Começa adiante porque o início costuma ser só a abertura, sem letra. Na TV é muda, para não atrapalhar quem canta */
 const PREVIA_EM = 40;
 function previaFecha() { document.querySelectorAll('.previa').forEach(p => { const c = p.parentNode.querySelector('.ouvir'); if (c) c.setAttribute('aria-expanded', false); p.remove(); }); }
@@ -36,8 +55,14 @@ function linhaMusica(v, poe, fav) {
   bt.type = 'button'; bt.className = 'bt forte por'; bt.textContent = 'Pôr'; bt.setAttribute('aria-label', 'Pôr na fila: ' + v.tit); bt.onclick = () => poe(v, ok => { if (ok) { previaFecha(); posta(); } });
   if (v.naFila) posta();
   const c = document.createElement('button'); c.type = 'button'; c.className = 'ouvir'; c.title = 'Ouvir um pedaço'; c.setAttribute('aria-label', 'Ouvir um pedaço: ' + v.tit); c.setAttribute('aria-expanded', false);
-  c.append(img); c.onclick = () => previaAbre(li, v, !fav);
-  o.append(bt); if (fav) o.append(botaoFav(v)); d.append(b, s); li.append(c, d, o); return li;
+  if (v.dur) { const t = document.createElement('span'); t.className = 'dur'; t.textContent = durTxt(v.dur); c.append(t); }
+  c.prepend(img); c.onclick = () => previaAbre(li, v, !fav);
+  o.append(bt); if (fav) o.append(botaoFav(v)); d.append(b, s);
+  const linha = (cls, txt) => { const p = document.createElement('p'); p.className = cls; p.textContent = txt; d.append(p); };
+  if (v.obs) linha('obs', '✎ ' + v.obs);
+  if (v.nota) linha(v.nota > 0 ? 'nota' : 'nota ruim', v.nota > 0 ? '👍 Versão aprovada' : '👎 Não gostaram desta versão');
+  linha('hoje', ''); li.dataset.vid = v.vid; li.dataset.tit = v.tit;
+  li.append(c, d, o); hojePinta([li]); return li;
 }
 
 /* o: form, input, bt, lista (elementos); recado(txt, erro); fav: com estrela; sug(q) e acha(q) devolvem músicas; poe(v, fim); falhou() */
@@ -69,12 +94,11 @@ function buscaTela(o) {
 /* do mais barato para o mais caro: este celular, a memória da TV e só então o YouTube */
 async function buscaAcha(q) {
   const k = chaveBusca(q), velhas = (guarda.get('buscas') || []).filter(x => Date.now() - x.em < BUSCA_DIAS * 864e5), ja = velhas.find(x => x.q === k);
-  if (ja) return ja.r;
-  const daTv = await celPergunta('busca', q, 1500);
-  const b = daTv || { em: Date.now(), r: await buscaYt(comKaraoke(q)) };
-  guarda.set('buscas', [{ q: k, em: b.em, r: b.r }, ...velhas].slice(0, BUSCA_GUARDA));
+  const daTv = ja || await celPergunta('busca', q, 1500), b = daTv || { em: Date.now(), r: await buscaYt(comKaraoke(q)) };
+  const [r, notas] = await Promise.all([comDuracao(b.r), celPergunta('notas', b.r.map(v => v.vid), 1500)]), minhas = guarda.get('notas') || {}; b.r = r;
+  guarda.set('buscas', [{ q: k, em: b.em, r: b.r }, ...velhas.filter(x => x !== ja)].slice(0, BUSCA_GUARDA));
   if (!daTv && b.r.length && celLigado()) CEL.rede.manda({ de: CEL.pid, t: 'guarda', q, r: b.r });
-  return b.r;
+  return comNotas(b.r, vid => (notas && notas[vid]) || minhas[vid]);
 }
 /* enquanto digita, sem gastar busca: primeiro as músicas da própria pessoa, depois as que já entraram na fila da TV */
 async function buscaSug(q) {

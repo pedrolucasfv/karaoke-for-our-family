@@ -24,3 +24,10 @@ test('mistura os cantores e tira o repetido e o já cantado', () => {
   assert.deepEqual(s.sugMistura(c, ['Queen - Bohemian Rhapsody']).map(x => x.nome), ['We Will Rock You', 'Gostava Tanto de Você', 'Radio Ga Ga']);
   assert.deepEqual(s.sugMistura([], []), []);
 });
+
+test('mesma música em outra versão', () => {
+  const sim = [['Evidências - Chitãozinho & Xororó (Karaokê)', 'KARAOKÊ Evidências Chitãozinho e Xororó com letra'], ['Bohemian Rhapsody karaoke', 'Queen – Bohemian Rhapsody (Official Video)'], ['Boate Azul - Bruno e Marrone', 'Bruno & Marrone - Boate Azul | Playback']];
+  const nao = [['É o Amor - Zezé di Camargo e Luciano', 'Dou a Vida por um Beijo - Zezé di Camargo e Luciano'], ['Ana Carolina - Garganta', 'Ana Carolina - Problemas'], ['Karaokê', 'Karaokê'], ['Queen - Love', 'Queen - Crazy Little Thing Called Love']];
+  for (const [a, b] of sim) assert.ok(s.mesmaMusica(a, b) && s.mesmaMusica(b, a), a);
+  for (const [a, b] of nao) assert.ok(!s.mesmaMusica(a, b), a);
+});

@@ -13,6 +13,26 @@ function sugLimpa(tit) {
 }
 const sugNome = t => t.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\s+[-–]\s.*$/, '').replace(/\s+/g, ' ').trim();
 
+/* ---------- já cantada hoje ---------- */
+/* a mesma música em outra versão: as palavras de um título cabem no outro, tirando enfeites e palavrinhas */
+const palavras = t => new Set(chaveBusca(sugLimpa(t)).split(' ').filter(p => p.length > 1 && !/^(com|de|da|do|das|dos|os|as|no|na|em|um|uma|the|and|of|tom|original|feat|ft)$/.test(p)));
+function mesmaMusica(a, b) {
+  const x = palavras(a), y = palavras(b), [menor, maior] = x.size < y.size ? [x, y] : [y, x];
+  return menor.size > 1 && menor.size / maior.size >= 0.5 && [...menor].every(p => maior.has(p));
+}
+/* a TV sabe por TV.F; o celular, pelo estado que ela manda */
+function hojeListas() {
+  if (TV.F) return { fila: [TV.F.atual, ...TV.F.musicas].filter(Boolean).map(m => ({ ...m, nome: tvNomes(m) })), tocadas: tvTocadas() };
+  const s = CEL.est; return s ? { fila: [s.atual, ...s.fila].filter(Boolean), tocadas: s.hoje || [] } : { fila: [], tocadas: [] };
+}
+function hojePinta(lis) {
+  const { fila, tocadas } = hojeListas();
+  for (const li of lis || document.querySelectorAll('li[data-vid]')) {
+    const igual = m => m.vid === li.dataset.vid || mesmaMusica(m.tit, li.dataset.tit), f = fila.find(igual), t = !f && tocadas.find(igual);
+    const p = li.querySelector('.hoje'), txt = f ? `Já está na fila: ${f.nome}` : t ? `Já tocou hoje: ${t.nome}` : ''; if (p.textContent !== txt) p.textContent = txt;
+  }
+}
+
 /* o resultado precisa aparecer no título: vale mais o cantor, depois o nome da música */
 function sugEscolhe(tit, res) {
   const t = ` ${chaveBusca(tit)} `, tem = x => { const k = chaveBusca(x); return !!k && t.includes(` ${k} `); };
@@ -69,4 +89,4 @@ function sugMostra() {
 }
 $('#sugMais').onclick = () => { sugPos += SUG_MOSTRA; sugMostra(); };
 
-if (typeof module !== 'undefined') module.exports = { sugLimpa, sugNome, sugEscolhe, sugMistura };
+if (typeof module !== 'undefined') module.exports = { sugLimpa, sugNome, sugEscolhe, sugMistura, mesmaMusica };
