@@ -3,6 +3,9 @@
 A versão atual aparece no rodapé do menu. Cada vez que algo novo vai para o site, o número sobe aqui e em `VERSAO` (`js/02-base.js`); quem faz isso é `node ferramentas/subir-versao.js 1.x`.
 Número grande (1.x) = novidade; número depois do segundo ponto (1.4.1) = correção pequena.
 
+## 1.14 · 25/12/2026
+- ⚙️ **Opções da sala:** na TV, em "Mais", escolha se cada pessoa precisa confirmar no celular antes de cantar, de quantos segundos é a contagem e se a TV sorteia uma música quando a fila fica vazia. As escolhas ficam guardadas para as próximas salas.
+
 ## 1.13.1 · 25/12/2026
 - 🚪 **Sala fechada:** "Voltar para a sala" só aparece se a sala ainda estiver aberta, e o site confere isso antes de pedir o nome. Quem estava numa sala que fechou volta para o início.
 

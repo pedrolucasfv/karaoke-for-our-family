@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=1.13.1">
+<link rel="stylesheet" href="css/estilo.css?v=1.14">
 </head>
 <body>
 
@@ -71,7 +71,7 @@
     <button class="bt" id="tvPula">Pular</button>
     <details class="menu" id="tvMenu">
       <summary class="bt">Mais</summary>
-      <div><button class="bt" id="tvVolta">Recomeçar a música</button><button class="bt" id="tvPara">Intervalo</button><button class="bt" id="tvCheia">Tela cheia</button><button class="bt perigo" id="tvFim">Encerrar a sala</button></div>
+      <div><button class="bt" id="tvVolta">Recomeçar a música</button><button class="bt" id="tvPara">Intervalo</button><button class="bt" id="tvOpcoes">Opções da sala</button><button class="bt" id="tvCheia">Tela cheia</button><button class="bt perigo" id="tvFim">Encerrar a sala</button></div>
     </details>
   </footer>
   <dialog id="escolher" aria-labelledby="escTit">
@@ -92,6 +92,16 @@
         <summary>Pôr pelo link do YouTube</summary>
         <form id="formEscLink" class="linha"><input id="escLink" autocomplete="off" aria-label="Link do YouTube" placeholder="https://youtu.be/…"><button class="bt">Pôr na fila</button></form>
       </details>
+    </div>
+  </dialog>
+  <dialog id="opcoes" aria-labelledby="opTit">
+    <div class="painel">
+      <header><h2 id="opTit">Opções da sala</h2><button class="bt" type="button" id="opFecha">Fechar</button></header>
+      <label class="opcao" for="opConfirma"><input type="checkbox" id="opConfirma"><span><b>Confirmar no celular antes de cantar</b><small>A música só começa se a pessoa tocar em "Vou cantar". Se não tocar, ela perde a vez. Desligado, a música começa sozinha no fim da contagem.</small></span></label>
+      <label class="opcao" for="opSorteia"><input type="checkbox" id="opSorteia"><span><b>Sortear música quando a fila ficar vazia</b><small>Depois de 30 segundos sem ninguém na fila, a TV sugere uma música.</small></span></label>
+      <label for="opEspera"><b>Contagem antes de cada música</b></label>
+      <select id="opEspera"><option value="10">10 segundos</option><option value="15">15 segundos</option><option value="30">30 segundos</option></select>
+      <p class="fraco">Fica guardado nesta TV para as próximas salas. O tempo da contagem muda a partir da próxima música.</p>
     </div>
   </dialog>
 </main>
@@ -195,19 +205,19 @@
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/01-fila.js?v=1.13.1"></script>
-<script src="js/02-base.js?v=1.13.1"></script>
-<script src="js/03-rede.js?v=1.13.1"></script>
-<script src="js/04-tv.js?v=1.13.1"></script>
-<script src="js/05-celular.js?v=1.13.1"></script>
-<script src="js/06-busca.js?v=1.13.1"></script>
-<script src="js/07-memoria.js?v=1.13.1"></script>
-<script src="js/08-escolher.js?v=1.13.1"></script>
-<script src="js/09-historico.js?v=1.13.1"></script>
-<script src="js/10-sugestoes.js?v=1.13.1"></script>
-<script src="js/11-casa.js?v=1.13.1"></script>
-<script src="js/12-novidades.js?v=1.13.1"></script>
-<script src="js/13-letra.js?v=1.13.1"></script>
-<script src="js/14-inicio.js?v=1.13.1"></script>
+<script src="js/01-fila.js?v=1.14"></script>
+<script src="js/02-base.js?v=1.14"></script>
+<script src="js/03-rede.js?v=1.14"></script>
+<script src="js/04-tv.js?v=1.14"></script>
+<script src="js/05-celular.js?v=1.14"></script>
+<script src="js/06-busca.js?v=1.14"></script>
+<script src="js/07-memoria.js?v=1.14"></script>
+<script src="js/08-escolher.js?v=1.14"></script>
+<script src="js/09-historico.js?v=1.14"></script>
+<script src="js/10-sugestoes.js?v=1.14"></script>
+<script src="js/11-casa.js?v=1.14"></script>
+<script src="js/12-novidades.js?v=1.14"></script>
+<script src="js/13-letra.js?v=1.14"></script>
+<script src="js/14-inicio.js?v=1.14"></script>
 </body>
 </html>

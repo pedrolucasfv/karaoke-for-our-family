@@ -155,7 +155,7 @@ async function celAcesa(v) {
   if (CEL.tela && !CEL.tela.released) return;
   try { CEL.tela = await navigator.wakeLock.request('screen'); } catch (e) {}
 }
-function celBotaoVou() { $('#celJa').textContent = `Vou cantar! (${Math.max(0, Math.ceil((CEL.ate - Date.now()) / 1000))})`; }
+function celBotaoVou() { $('#celJa').textContent = `${CEL.est.confirma === false ? 'Começar já' : 'Vou cantar!'} (${Math.max(0, Math.ceil((CEL.ate - Date.now()) / 1000))})`; }
 setInterval(() => { if (CEL.eraMinha && CEL.est && CEL.est.fase === 'chamada' && !CEL.est.parada) celBotaoVou(); }, 500);
 const celTreme = p => { if (navigator.vibrate) navigator.vibrate(p); };
 

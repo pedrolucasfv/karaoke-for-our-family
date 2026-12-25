@@ -70,12 +70,15 @@ input:focus-visible,.forte:focus-visible{outline-color:#fff}
 }
 
 /* painel da TV: fica de lado para a letra do vídeo continuar à vista */
-#escolher{margin:0 0 0 auto;width:min(100%,clamp(380px,36vw,600px));height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--fundo);color:var(--branco)}
-#escolher::backdrop{background:none}
+#escolher,#opcoes{margin:0 0 0 auto;width:min(100%,clamp(380px,36vw,600px));height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--fundo);color:var(--branco)}
+#escolher::backdrop,#opcoes::backdrop{background:none}
 #escolher form{display:flex;flex-direction:column;gap:8px}
 #escolher form.linha{flex-direction:row}
 .painel{min-height:100%;padding:18px;display:flex;flex-direction:column;gap:12px}
 .painel header{display:flex;align-items:center;justify-content:space-between}
+.opcao{display:flex;gap:14px;align-items:flex-start;background:var(--azul);border-radius:12px;padding:14px;cursor:pointer}
+.opcao input{flex:none;width:26px;height:26px;min-height:0;accent-color:var(--amarelo);cursor:pointer}
+.opcao small{display:block;color:var(--fraco);font-size:.95rem;margin-top:2px}
 #escNomes:empty{display:none}
 #escNomes .bt{padding:6px 12px;min-height:40px}
 

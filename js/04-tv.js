@@ -1,6 +1,9 @@
 'use strict';
 /* TV: cria a sala, é a dona da fila, toca os vídeos e manda o estado para os celulares */
-const ESPERA = 15; /* segundos para a pessoa confirmar no celular que vai cantar */
+/* opções da sala: quem está na TV escolhe, e valem também para as próximas salas abertas nela.
+   confirma: a pessoa precisa tocar em "Vou cantar"; espera: segundos da contagem; sorteia: sorteia sozinha quando a fila fica vazia */
+const OPCOES = { confirma: true, espera: 15, sorteia: true };
+const tvOp = () => ({ ...OPCOES, ...guarda.get('opcoes') });
 const SEM_SINAL = 40000, VIVA = 10, SEM_IDEIA = 30, LONGE = 30 * 60000; /* ms sem ouvir um celular; de quantos em quantos segundos a TV diz que está viva; segundos de fila vazia até sortear uma música; ms que um ausente continua na lista da sala */
 /* fase: 'vazia' | 'chamada' (contagem com o nome de quem vai cantar) | 'tocando' */
 const TV = { cod: null, F: null, fase: 'vazia', falta: 0, vai: false, livre: null, ultLivre: '', semLivre: false, vazio: 0, tocou: 0, durVista: {}, pausado: false, rede: null, id: '', con: new Map(), yt: null, ytPronto: false, tick: 0, seg: 0 };
@@ -77,7 +80,7 @@ function tvOuve(m) {
 /* a mesma sala foi aberta em outra janela: esta para, senão as duas mandariam filas diferentes */
 function tvLargou() {
   clearInterval(TV.tick); TV.rede.fecha(); TV.fase = 'vazia'; if (TV.ytPronto) TV.yt.stopVideo();
-  tvAlerta('Esta sala foi aberta em outra janela. Pode fechar esta.'); $('#escolher').close(); document.querySelectorAll('#tv button').forEach(b => { b.disabled = true; });
+  tvAlerta('Esta sala foi aberta em outra janela. Pode fechar esta.'); $('#escolher').close(); $('#opcoes').close(); document.querySelectorAll('#tv button').forEach(b => { b.disabled = true; });
 }
 const tvLimpaNome = nome => String(nome || '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Sem nome';
 function tvNomeLivre(pid, nome) {
@@ -181,9 +184,9 @@ function tvProxima() {
   if (TV.F.comecou && filaAvancar(TV.F)) tvChama();
   else { TV.fase = 'vazia'; if (TV.ytPronto) TV.yt.stopVideo(); tvMudou(); }
 }
-function tvChama() { TV.fase = 'chamada'; TV.falta = ESPERA; TV.vai = false; TV.pausado = false; if (TV.ytPronto) TV.yt.stopVideo(); tvMudou(); }
-/* sem celular para confirmar (nome posto na TV, ou a TV sem conexão), a música começa sozinha no fim da contagem */
-const tvSozinha = () => TV.F.pessoas[TV.F.atual.pid].tv || !TV.rede.ligada();
+function tvChama() { TV.fase = 'chamada'; TV.falta = tvOp().espera; TV.vai = false; TV.pausado = false; if (TV.ytPronto) TV.yt.stopVideo(); tvMudou(); }
+/* sala que não pede confirmação, ou sem celular para confirmar (nome posto na TV, ou a TV sem conexão): a música começa sozinha no fim da contagem */
+const tvSozinha = () => !tvOp().confirma || TV.F.pessoas[TV.F.atual.pid].tv || !TV.rede.ligada();
 function tvPrazo() {
   if (TV.vai || tvSozinha()) { tvToca(); return; }
   const a = TV.F.atual, quem = tvNomes(a) + (a.com ? ' não responderam' : ' não respondeu'), volta = filaFaltou(TV.F);
@@ -203,7 +206,7 @@ function tvPausa() {
 function tvTick() {
   if (TV.fase === 'chamada' && !tvParada() && --TV.falta <= 0) tvPrazo();
   /* a festa parou por falta de ideia: sorteia sozinha uma vez */
-  TV.vazio = TV.fase === 'vazia' && TV.F.comecou && !TV.livre && !TV.semLivre && !tvParada() ? TV.vazio + 1 : 0;
+  TV.vazio = TV.fase === 'vazia' && TV.F.comecou && !TV.livre && !TV.semLivre && !tvParada() && tvOp().sorteia ? TV.vazio + 1 : 0;
   if (TV.vazio >= SEM_IDEIA) { TV.vazio = 0; tvSorteia(); }
   if (TV.fase === 'chamada') tvBotaoJa();
   if (TV.fase === 'tocando' && TV.ytPronto) { if (!TV.pausado) TV.tocou++; const d = TV.yt.getDuration(); $('#tvTit').style.setProperty('--p', d ? `${100 * TV.yt.getCurrentTime() / d}%` : '0%'); }
@@ -260,7 +263,7 @@ function tvMudou() {
   tvMostraGente();
   desenhaFila($('#tvFila'), fila, 'Ninguém esperando.', m => [['✕', 'Tirar da fila', () => { if (filaRemover(TV.F, null, m.id)) tvMudou(); }]]);
   TV.rede.manda({
-    tv: 1, t: 'est', fase: TV.fase, falta: TV.falta, parada, livre, temLivre, pausado: TV.pausado, resta: tvResta(), hoje: tvTocadas().slice(-40).map(m => ({ vid: m.vid, tit: m.tit.slice(0, 90), nome: m.nome })),
+    tv: 1, t: 'est', fase: TV.fase, falta: TV.falta, confirma: tvOp().confirma, parada, livre, temLivre, pausado: TV.pausado, resta: tvResta(), hoje: tvTocadas().slice(-40).map(m => ({ vid: m.vid, tit: m.tit.slice(0, 90), nome: m.nome })),
     nomes: Object.fromEntries([...TV.con.keys()].map(pid => [apelido(pid), tvNome(pid)])),
     gente: tvGente(),
     atual: a && { id: a.id, vid: a.vid, tit: a.tit, nome: tvNomes(a), dono: apelido(a.pid), com: a.com && apelido(a.com) },
@@ -281,6 +284,10 @@ $('#liNao').onclick = () => { TV.livre = null; TV.semLivre = true; tvMudou(); };
 $('#tvPausa').onclick = tvPausa;
 $('#tvVolta').onclick = tvRecomeca;
 $('#tvPula').onclick = () => tvProxima();
+$('#tvOpcoes').onclick = () => { const o = tvOp(); $('#opConfirma').checked = o.confirma; $('#opEspera').value = o.espera; $('#opSorteia').checked = o.sorteia; $('#opcoes').showModal(); };
+$('#opcoes').onchange = () => { guarda.set('opcoes', { confirma: $('#opConfirma').checked, espera: Number($('#opEspera').value), sorteia: $('#opSorteia').checked }); tvMudou(); };
+$('#opFecha').onclick = () => $('#opcoes').close();
+$('#opcoes').onclick = e => { if (e.target === $('#opcoes')) $('#opcoes').close(); }; /* clique fora do painel */
 $('#tvCheia').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast('Este navegador não deixa usar tela cheia.')); };
 $('#tvFim').onclick = () => {
   if (!confirm('Encerrar a sala? A fila será apagada.')) return;

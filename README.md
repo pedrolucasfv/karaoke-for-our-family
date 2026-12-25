@@ -22,6 +22,8 @@ Numa sala nova, a primeira música espera alguém tocar em "Começar" na TV. Dep
 
 Antes de cada música, a pessoa (ou o par do dueto) tem 15 segundos para tocar em "Vou cantar" no celular. Se não tocar, a música volta para mais tarde; na segunda vez, sai da fila. Quem foi posto pela TV não tem celular para confirmar, então a música começa sozinha.
 
+Em "Mais" → "Opções da sala", quem está na TV pode desligar essa confirmação (a música começa sozinha no fim da contagem), mudar a contagem para 10 ou 30 segundos e desligar o sorteio automático. Fica guardado no navegador da TV e vale para as próximas salas.
+
 Intervalo: a música que está tocando termina e a fila espera até alguém tocar em "Voltar" na TV.
 
 Sem ideia: com a fila vazia, a TV sorteia uma música que já passou por ela (sozinha depois de 30 segundos, ou no botão) e quem tocar primeiro em "Eu canto!" fica com ela.

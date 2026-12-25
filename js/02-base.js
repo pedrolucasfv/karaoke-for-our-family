@@ -1,7 +1,7 @@
 'use strict';
 /* BASE: atalhos de tela, o que fica guardado no aparelho e a lista da fila */
 /* a cada mudança publicada: anote no CHANGELOG.md e rode node ferramentas/subir-versao.js 1.x */
-const VERSAO = '1.13.1', VERSAO_DATA = '25/12/2026';
+const VERSAO = '1.14', VERSAO_DATA = '25/12/2026';
 const $ = s => document.querySelector(s);
 const PREFIXO = 'karaoke-familia-'; /* o nome do canal da sala é PREFIXO + código */
 const LETRAS = 'ABCDEFGHJKLMNPQRTUVWXY'; /* sem I, O, S, Z, que confundem com números */
