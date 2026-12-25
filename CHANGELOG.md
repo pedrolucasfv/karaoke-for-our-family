@@ -3,6 +3,12 @@
 A versão atual aparece no rodapé do menu. Cada vez que algo novo vai para o site, o número sobe aqui e em `VERSAO` (`js/02-base.js`); quem faz isso é `node ferramentas/subir-versao.js 1.x`.
 Número grande (1.x) = novidade; número depois do segundo ponto (1.4.1) = correção pequena.
 
+## 1.13 · 25/12/2026
+- 📜 **Letra junto com a prévia:** nas listas, a letra abre dentro da própria música e o vídeo continua tocando.
+- 🗂️ **Celular em três abas:** Fila, Procurar e Minhas. Uma linha no topo mostra quem está cantando, e a tela vai sozinha para a Fila quando chega a sua vez.
+- 🧹 **Listas mais limpas:** cada música mostra só o botão Pôr. Toque nela para ouvir, ver a letra, favoritar, anotar ou apagar. Na fila, as opções da sua música ficam no ⋯.
+- 📺 **TV com menos botões:** Recomeçar, Intervalo, Tela cheia e Encerrar ficam em "Mais".
+
 ## 1.12.1 · 25/12/2026
 - 🔧 **Letra:** abrir outra letra logo depois de fechar uma não fica mais parado em "Procurando".
 

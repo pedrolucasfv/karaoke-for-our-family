@@ -24,35 +24,39 @@ function favTroca(v) {
   else histSalva(l.map(x => x === ja ? { ...x, fav: false } : x).filter(x => x.fav || x.n > 0 || x.obs)); /* só estava salva: sai da lista */
 }
 /* a mesma música pode estar na busca e na lista: as estrelas mudam juntas */
+function favTxt(b, sim) { b.textContent = sim ? '★' : '☆'; b.setAttribute('aria-pressed', sim); }
 function favPinta() {
   const favs = new Set(histLe().filter(v => v.fav).map(v => v.vid));
-  document.querySelectorAll('#cel .fav').forEach(b => { const v = favs.has(b.dataset.vid); b.textContent = v ? '★' : '☆'; b.setAttribute('aria-pressed', v); });
+  document.querySelectorAll('#cel .fav').forEach(b => favTxt(b, favs.has(b.dataset.vid)));
 }
-function botaoFav(v) {
-  const f = document.createElement('button'), sim = histLe().some(x => x.vid === v.vid && x.fav);
-  f.type = 'button'; f.className = 'bt fav'; f.dataset.vid = v.vid; f.title = 'Favorita'; f.textContent = sim ? '★' : '☆'; f.setAttribute('aria-pressed', sim); f.setAttribute('aria-label', 'Favorita: ' + v.tit);
-  f.onclick = () => favTroca({ vid: v.vid, tit: v.tit, dur: v.dur }); return f;
+/* acao = na linha aberta; sem, na própria linha (fora da sala, onde não há o botão Pôr) */
+function botaoFav(v, acao) {
+  const f = cria('button', acao ? 'acao fav' : 'bt fav'); f.dataset.vid = v.vid; f.title = 'Favorita'; f.setAttribute('aria-label', 'Favorita: ' + v.tit);
+  favTxt(f, histLe().some(x => x.vid === v.vid && x.fav)); f.onclick = () => favTroca({ vid: v.vid, tit: v.tit, dur: v.dur }); return f;
 }
 /* anotação particular da música, escrita na própria linha */
 function obsAbre(li, v) {
   const ja = li.querySelector('.obsForm'); if (ja) { ja.remove(); return; }
-  const f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button');
-  f.className = 'obsForm linha'; i.maxLength = 80; i.value = v.obs || ''; i.placeholder = 'Ex.: cantar mais grave'; i.setAttribute('aria-label', 'Anotação: ' + v.tit); b.className = 'bt forte'; b.textContent = 'Salvar';
+  const f = cria('form', 'obsForm linha'), i = cria('input'), b = cria('button', 'bt forte', 'Salvar'); b.type = 'submit';
+  i.maxLength = 80; i.value = (histLe().find(x => x.vid === v.vid) || {}).obs || ''; i.placeholder = 'Ex.: cantar mais grave'; i.setAttribute('aria-label', 'Anotação: ' + v.tit);
   f.onsubmit = e => { e.preventDefault(); const obs = i.value.trim(); f.remove(); histSalva(histLe().map(x => x.vid === v.vid ? { ...x, obs } : x)); };
-  f.append(i, b); li.append(f); i.focus();
+  f.append(i, b); li.querySelector('.acoes').after(f); i.focus();
 }
 function histMostra() {
   const l = histOrdena(histLe()), s = CEL.est, naFila = s ? [s.atual, ...s.fila].filter(m => m && m.meu).map(m => m.vid) : [];
   const notas = guarda.get('notas') || {}, k = JSON.stringify([l.map(v => [v.vid, v.fav, v.n, v.obs, notas[v.vid]]), naFila, histVe, CEL.casa]); if (k === histTela) return; histTela = k; /* a TV manda estado a toda hora */
   $('#histTit').textContent = l.length ? `Minhas músicas (${l.length})` : 'Minhas músicas';
   $('#histVazio').hidden = l.length > 0; $('#histMais').hidden = l.length <= histVe; $('#histCopia').hidden = !l.some(v => v.fav);
-  $('#hist').replaceChildren(...l.slice(0, histVe).map(v => {
-    const li = linhaMusica({ ...v, nota: notas[v.vid], canal: v.n > 1 ? `${v.n} vezes` : v.n ? '' : 'Ainda não cantou', naFila: naFila.includes(v.vid) }, (x, fim) => celPoe('https://youtu.be/' + x.vid, fim), true), x = document.createElement('button');
-    x.type = 'button'; x.className = 'bt'; x.textContent = '✕'; x.title = 'Apagar da lista'; x.setAttribute('aria-label', 'Apagar da lista: ' + v.tit);
-    x.onclick = () => histSalva(histLe().filter(m => m.vid !== v.vid));
-    const a = document.createElement('button'); a.type = 'button'; a.className = 'bt'; a.textContent = '✎'; a.title = 'Anotação'; a.setAttribute('aria-label', 'Anotação: ' + v.tit); a.onclick = () => obsAbre(li, v);
-    li.querySelector('.ops').append(a, x); return li;
-  }));
+  const novas = l.slice(0, histVe).map(v => linhaMusica({ ...v, nota: notas[v.vid], canal: (v.fav ? '★ ' : '') + (v.n > 1 ? `${v.n} vezes` : v.n ? '1 vez' : 'Ainda não cantou'), naFila: naFila.includes(v.vid) }, (x, fim) => celPoe('https://youtu.be/' + x.vid, fim), histAcoes));
+  /* a linha aberta não sai do lugar, senão o vídeo e a letra recomeçam: a lista é refeita em volta dela */
+  const aberta = $('#hist .aberta'), i = aberta ? novas.findIndex(li => li.dataset.vid === aberta.dataset.vid) : -1;
+  if (i < 0) { if (aberta) previaFecha(); $('#hist').replaceChildren(...novas); return; }
+  for (const s of ['.ouvir', '.info', '.ops']) aberta.querySelector(s).replaceWith(novas[i].querySelector(s));
+  for (const li of [...$('#hist').children]) if (li !== aberta) li.remove();
+  aberta.before(...novas.slice(0, i)); aberta.after(...novas.slice(i + 1)); linhaPinta(aberta);
 }
-$('#histBloco').ontoggle = () => { if (!$('#histBloco').open && $('#hist .previa')) previaFecha(); };
+function histAcoes(li, v) {
+  const a = cria('button', 'acao', 'Anotar'), x = cria('button', 'acao', 'Apagar');
+  a.onclick = () => obsAbre(li, v); x.onclick = () => { histSalva(histLe().filter(m => m.vid !== v.vid)); toast('Música apagada da sua lista.'); }; return [a, x];
+}
 $('#histMais').onclick = () => { histVe += 20; histMostra(); };

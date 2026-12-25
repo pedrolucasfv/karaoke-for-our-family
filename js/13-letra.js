@@ -1,5 +1,6 @@
 'use strict';
-/* LETRA: a letra da música no celular, na que está tocando, na busca e em Minhas músicas. Só abre quando a pessoa toca no botão */
+/* LETRA: a letra da música no celular. A que está tocando na TV abre em tela cheia; a de uma lista abre dentro da linha, junto com a prévia */
+/* A caixa da letra (#leCaixa) é uma só: mora na janela #letra e muda para a linha quando preciso (letraAbre, letraGuarda) */
 /* Vem do LRCLIB (aberto, sem chave, letras mandadas por voluntários). Só o nome da música vai para lá, e a letra fica guardada neste celular. */
 const LETRA_GUARDA = 60;
 const LETRA = { vez: 0, segue: false, vid: '' }; /* segue = aberta pela música da TV: troca junto com ela */
@@ -37,20 +38,23 @@ async function letraAcha(tit) {
 }
 /* ---------- tela ---------- */
 const letraGuardadas = () => guarda.get('letras') || [];
+const letraVe = () => $('#letra').open || !!document.querySelector('li #leCaixa');
+function letraNome(nome, cantor) { $('#leTit').textContent = nome; $('#leCantor').textContent = cantor; $('#leDe').textContent = cantor ? `${nome}, ${cantor}` : ''; }
+function letraGuarda() { LETRA.vez++; $('#letra').append($('#leCaixa')); if (CEL.casa) celAcesa(false); }
 function letraMostra(l) {
-  $('#leTit').textContent = l.nome; $('#leCantor').textContent = l.cantor; letraRecado(''); $('#leTxt').textContent = l.txt; $('#leTxt').scrollTop = 0; $('#leOutra').hidden = false;
+  letraNome(l.nome, l.cantor); letraRecado(''); $('#leTxt').textContent = l.txt; $('#leTxt').scrollTop = 0; $('#leOutra').hidden = false;
 }
 function letraUsa(vid, r) {
   const l = { vid, nome: r.trackName, cantor: r.artistName, txt: r.plainLyrics.trim() };
   guarda.set('letras', [l, ...letraGuardadas().filter(x => x.vid !== vid)].slice(0, LETRA_GUARDA)); letraMostra(l);
 }
 function letraRecado(txt) { $('#leRecado').textContent = txt; $('#leRecado').hidden = !txt; }
-async function letraAbre(m, segue) {
-  const v = ++LETRA.vez, ja = letraGuardadas().find(x => x.vid === m.vid); LETRA.segue = !!segue; LETRA.vid = m.vid; previaFecha();
+async function letraAbre(m, segue, lugar) {
+  if (lugar) lugar.append($('#leCaixa')); else { previaFecha(); if (!$('#letra').open) $('#letra').showModal(); }
+  const v = ++LETRA.vez, ja = letraGuardadas().find(x => x.vid === m.vid); LETRA.segue = !!segue; LETRA.vid = m.vid;
   $('#leTxt').textContent = ''; $('#leLista').replaceChildren(); $('#leOutra').open = false; $('#leBusca').value = letraLimpa(m.tit);
-  if (!$('#letra').open) $('#letra').showModal();
   celAcesa(true); if (ja) { letraMostra(ja); return; }
-  $('#leTit').textContent = m.tit; $('#leCantor').textContent = ''; $('#leOutra').hidden = true; letraRecado('Procurando a letra…');
+  letraNome(m.tit, ''); $('#leOutra').hidden = true; letraRecado('Procurando a letra…');
   let r = null, erro = false; try { r = await letraAcha(m.tit); } catch (e) { erro = true; }
   if (v !== LETRA.vez) return;
   if (r) { letraUsa(m.vid, r); return; }
@@ -73,9 +77,6 @@ $('#leFecha').onclick = () => $('#letra').close();
 $('#letra').onclose = () => { if ($('#letra').open) return; /* o aviso de fechar chega depois; outra letra já pode ter aberto */ LETRA.vez++; if (CEL.casa) celAcesa(false); else celMostra(); };
 /* a TV mudou: a letra aberta acompanha a música que está tocando */
 function letraSegue(a) { if ($('#letra').open && LETRA.segue && a && a.vid !== LETRA.vid) letraAbre(a, true); }
-function botaoLetra(v) {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'bt verLetra'; b.textContent = 'Letra'; b.setAttribute('aria-label', 'Ver a letra: ' + v.tit); b.onclick = () => letraAbre(v); return b;
-}
 $('#celLetra').onclick = () => { const a = CEL.est && CEL.est.atual; if (a) letraAbre(a, true); };
 
 if (typeof module !== 'undefined') module.exports = { letraLimpa, letraEscolhe, letraAcha };

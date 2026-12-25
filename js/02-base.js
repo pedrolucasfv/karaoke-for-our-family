@@ -1,7 +1,7 @@
 'use strict';
 /* BASE: atalhos de tela, o que fica guardado no aparelho e a lista da fila */
 /* a cada mudança publicada: anote no CHANGELOG.md e rode node ferramentas/subir-versao.js 1.x */
-const VERSAO = '1.12.1', VERSAO_DATA = '25/12/2026';
+const VERSAO = '1.13', VERSAO_DATA = '25/12/2026';
 const $ = s => document.querySelector(s);
 const PREFIXO = 'karaoke-familia-'; /* o nome do canal da sala é PREFIXO + código */
 const LETRAS = 'ABCDEFGHJKLMNPQRTUVWXY'; /* sem I, O, S, Z, que confundem com números */
@@ -37,15 +37,18 @@ function desenhaGente(ul, gente, max) {
   if (gente.length > max) poe(`+${gente.length - max}`, 'longe');
 }
 
-/* fila na tela; ops(m) devolve os botões da linha: [símbolo, descrição, ação] */
-function desenhaFila(ol, fila, vazio, ops) {
+/* fila na tela; ops(m) devolve os botões da linha: [símbolo, descrição, ação, aberto]; mais(m), os botões com texto embaixo dela: [texto, ação] */
+function desenhaFila(ol, fila, vazio, ops, mais = () => []) {
+  const linhas = fila.map(m => ({ m, o: ops(m), l: mais(m) })), k = JSON.stringify([vazio, linhas]); if (ol.dataset.k === k) return; ol.dataset.k = k; /* refazer à toa perderia o toque no meio */
   ol.replaceChildren();
   if (!fila.length) { const li = document.createElement('li'); li.className = 'nada'; li.textContent = vazio; ol.append(li); return; }
-  for (const m of fila) {
+  for (const { m, o: bts, l } of linhas) {
     const li = document.createElement('li'), img = document.createElement('img'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), o = document.createElement('span');
     if (m.meu || m.junto) li.className = 'meu';
     img.src = capa(m.vid); img.alt = ''; b.textContent = m.nome; s.textContent = m.tit; o.className = 'ops';
-    for (const [simb, desc, fn] of ops(m)) { const bt = document.createElement('button'); bt.className = 'bt'; bt.textContent = simb; bt.title = desc; bt.setAttribute('aria-label', `${desc}: ${m.tit}`); bt.onclick = fn; o.append(bt); }
-    d.append(b, s); li.append(img, d, o); ol.append(li);
+    for (const [simb, desc, fn, aberto] of bts) { const bt = document.createElement('button'); bt.className = 'bt'; bt.textContent = simb; bt.title = desc; bt.setAttribute('aria-label', `${desc}: ${m.tit}`); if (aberto !== undefined) bt.setAttribute('aria-expanded', aberto); bt.onclick = fn; o.append(bt); }
+    d.append(b, s); li.append(img, d, o);
+    if (l.length) { const p = document.createElement('div'); p.className = 'acoes'; for (const [txt, fn] of l) { const bt = document.createElement('button'); bt.className = 'acao'; bt.textContent = txt; bt.onclick = fn; p.append(bt); } li.append(p); }
+    ol.append(li);
   }
 }

@@ -3,12 +3,12 @@
 /* É a mesma tela do celular (#cel) com a classe casa, que esconde o que depende da TV. */
 function casaModo(v) {
   CEL.casa = v; $('#cel').classList.toggle('casa', v);
-  $('#celPorTit').textContent = v ? 'Procurar músicas' : 'Pôr música na fila'; $('#celSai').textContent = v ? 'Voltar' : 'Sair';
+  $('#celSai').textContent = v ? 'Voltar' : 'Sair';
 }
 function casaAbre() {
   casaModo(true); CEL.est = CEL.add = null; CEL.entrou = false; celRecado(''); celOcupado(false); buscaCel.limpa();
-  $('#celNome').textContent = 'Minhas músicas'; celRede(''); $('#histBloco').open = true;
-  histMostra(); sugAtualiza(); show('cel'); scrollTo(0, 0);
+  $('#celNome').textContent = 'Em casa'; celRede('');
+  histMostra(); sugAtualiza(); show('cel'); celAba(histLe().length ? 'minhas' : 'procurar');
 }
 $('#emCasa').onclick = casaAbre;
 
@@ -24,7 +24,7 @@ async function listaRecebe() {
   const vids = listaDoLink(location.hash); if (!vids.length) return;
   history.replaceState(null, '', location.pathname);
   const tem = new Set(histLe().filter(v => v.fav).map(v => v.vid)), faltam = vids.filter(v => !tem.has(v));
-  casaAbre();
+  casaAbre(); celAba('minhas');
   if (!faltam.length) { toast('Você já tem todas as músicas dessa lista.'); return; }
   if (!confirm(`Salvar ${faltam.length === 1 ? '1 música' : `${faltam.length} músicas`} dessa lista nas suas favoritas?`)) return;
   celRecado('Salvando a lista…');

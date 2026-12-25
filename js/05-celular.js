@@ -1,7 +1,7 @@
 'use strict';
 /* CELULAR: entra na sala da TV, põe músicas e controla a própria vez */
 /* O celular dorme e perde a conexão o tempo todo; por isso ele reconecta sozinho com o mesmo pid (redeAbre), e a TV sabe que é a mesma pessoa. */
-const CEL = { cod: null, casa: false, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, avisou: 0, ate: 0, tela: null, troca: null, recebido: 0, perg: new Map(), n: 0 };
+const CEL = { cod: null, casa: false, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, avisou: 0, ate: 0, tela: null, troca: null, recebido: 0, aba: '', chegou: false, menu: 0, perg: new Map(), n: 0 };
 
 /* O código sai do endereço: a página reaberta cai no menu, que oferece "Voltar para a sala" (kr_sala) se ela ainda for recente.
    A conexão começa já na tela do nome, para descobrir se a sala existe antes de a pessoa digitar. */
@@ -14,10 +14,17 @@ function celAbrir(cod, direto) {
   celConecta(); CEL.pulso = setInterval(celPulso, 5000);
   if (direto && CEL.nome) celEntra(); else show('nome');
 }
-function celEntra() { CEL.entrou = true; sugAtualiza(); show('cel'); celMostra(); if (CEL.rede.ligada()) celOi(true); }
+/* abas: fila (quem canta, a fila e a sala), procurar e minhas. O vídeo e a letra abertos fecham ao trocar */
+function celAba(a) {
+  previaFecha(); CEL.aba = $('#cel').dataset.aba = a; scrollTo(0, 0);
+  document.querySelectorAll('#celAbas button').forEach(b => { if (b.dataset.vai === a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+document.querySelectorAll('#celAbas button').forEach(b => { b.onclick = () => celAba(b.dataset.vai); });
+$('#celMini').onclick = () => celAba('fila'); $('#celVaiPor').onclick = () => celAba('procurar');
+function celEntra() { CEL.entrou = true; CEL.chegou = false; sugAtualiza(); show('cel'); celAba('procurar'); celMostra(); if (CEL.rede.ligada()) celOi(true); }
 function celSai(txt) {
   clearInterval(CEL.pulso); if (CEL.rede) { if (CEL.entrou) CEL.rede.manda({ de: CEL.pid, t: 'tchau' }); const r = CEL.rede; CEL.rede = null; r.fecha(); }
-  CEL.est = CEL.add = null; CEL.eraMinha = false; celAcesa(false); inicioAbre(); if (txt) toast(txt);
+  CEL.est = CEL.add = null; CEL.eraMinha = false; document.title = 'Karaokê da Família'; celAcesa(false); inicioAbre(); if (txt) toast(txt);
 }
 $('#formNome').onsubmit = e => {
   e.preventDefault(); CEL.nome = $('#seuNome').value.trim(); if (!CEL.nome) return;
@@ -72,7 +79,8 @@ function celPergunta(t, q, ms) {
     CEL.perg.set(n, fim); if (!celLigado() || !CEL.rede.manda({ de: CEL.pid, t, n, q })) fim(null);
   });
 }
-function celRecado(txt, erro) { $('#celRecado').textContent = txt; $('#celRecado').classList.toggle('erro', !!erro); }
+/* o recado fica embaixo da busca; em Minhas músicas ele não apareceria */
+function celRecado(txt, erro) { if (txt && CEL.aba === 'minhas') toast(txt); $('#celRecado').textContent = txt; $('#celRecado').classList.toggle('erro', !!erro); }
 
 /* voltando do YouTube a conexão pode ter caído: o pedido espera ela voltar */
 function celMandaAdd() { if (celLigado()) CEL.add.foi = CEL.rede.manda({ de: CEL.pid, t: 'add', n: CEL.add.n, link: CEL.add.link, ...CEL.add.com }); }
@@ -80,11 +88,11 @@ function celMandaAdd() { if (celLigado()) CEL.add.foi = CEL.rede.manda({ de: CEL
 function celPoe(link, fim) {
   if (CEL.add) return;
   const v = $('#com').value, nome = $('#comNome').value.trim();
-  if (v === '?' && !nome && !CEL.troca) { celRecado('Escreva o nome de quem vai cantar com você.', true); $('#comNome').focus(); return; }
+  if (v === '?' && !nome && !CEL.troca) { celRecado('Escreva o nome de quem vai cantar com você.', true); $('#comNome').scrollIntoView({ block: 'center' }); $('#comNome').focus(); return; }
   const n = Date.now(); CEL.add = { n, link, foi: false, fim, com: CEL.troca ? { troca: CEL.troca.id } : v === '?' ? { comNome: nome } : v ? { com: v } : {} }; celOcupado(true); celRecado('Mandando para a TV…'); celMandaAdd();
   setTimeout(() => { if (CEL.add && CEL.add.n === n) celPronto(false, 'A TV não respondeu. Veja na fila se a música entrou.'); }, 20000);
 }
-function celPronto(ok, txt) { const { fim } = CEL.add; if (ok && CEL.troca) celTroca(null); else if (ok) { $('#com').value = ''; $('#comNome').value = ''; celComMudou(); } CEL.add = null; celOcupado(false); celRecado(txt, !ok); toast(txt); fim(ok); }
+function celPronto(ok, txt) { const { fim } = CEL.add; if (ok && CEL.troca) { celTroca(null); celAba('fila'); } else if (ok) { $('#com').value = ''; $('#comNome').value = ''; celComMudou(); } CEL.add = null; celOcupado(false); celRecado(txt, !ok); toast(txt); fim(ok); }
 function celOcupado(v) { $('#cel').classList.toggle('ocupado', v); $('#addBt').disabled = v; }
 $('#formLink').onsubmit = e => {
   e.preventDefault(); const link = $('#link').value.trim();
@@ -97,7 +105,7 @@ function celComMudou() { $('#comNome').hidden = $('#com').value !== '?'; }
 $('#com').onchange = () => { celComMudou(); if ($('#com').value === '?') $('#comNome').focus(); };
 function celComLista(gente) {
   const sel = $('#com'), v = sel.value, atual = [...sel.options].find(o => o.value === v), eu = apelido(CEL.pid);
-  const l = [['', 'Só eu'], ...gente.filter(g => g.dono && g.dono !== eu).map(g => [g.dono, 'Dueto com ' + g.nome]), ['?', 'Dueto com quem está sem celular…']];
+  const l = [['', 'Só eu canto'], ...gente.filter(g => g.dono && g.dono !== eu).map(g => [g.dono, 'Dueto com ' + g.nome]), ['?', 'Dueto com quem está sem celular…']];
   if (atual && !l.some(x => x[0] === v)) l.push([v, atual.textContent]); /* não troca a escolha da pessoa no meio do caminho */
   const k = JSON.stringify(l); if (sel.dataset.k === k) return; sel.dataset.k = k;
   sel.replaceChildren(...l.map(([val, txt]) => new Option(txt, val))); sel.value = v;
@@ -106,9 +114,9 @@ function celComLista(gente) {
 /* ---------- trocar a música, versão boa e tempo de espera ---------- */
 function celTroca(m) {
   CEL.troca = m; $('#celTrocando').hidden = !m; $('#cel').classList.toggle('trocando', !!m);
-  if (m) { $('#trTit').textContent = `Trocando "${m.tit}". Escolha a nova música aqui embaixo: você continua no mesmo lugar da fila.`; $('#celTrocando').scrollIntoView({ block: 'center' }); }
+  if (m) { $('#trTit').textContent = `Trocando "${m.tit}". Escolha a nova: você continua no mesmo lugar da fila.`; celAba('procurar'); }
 }
-$('#trNao').onclick = () => celTroca(null);
+$('#trNao').onclick = () => { celTroca(null); celAba('fila'); };
 function celNota(m) {
   $('#noTit').textContent = m.tit; $('#celNota').hidden = false;
   const vota = boa => { $('#celNota').hidden = true; if (boa === null) return; guarda.set('notas', { ...guarda.get('notas'), [m.vid]: boa ? 1 : -1 }); histMostra(); celManda({ t: 'nota', vid: m.vid, boa }); toast(boa ? 'Boa! Esta versão vai aparecer primeiro na busca.' : 'Anotado. Esta versão vai para o fim da busca.'); };
@@ -116,9 +124,17 @@ function celNota(m) {
 }
 function celEspera() {
   const s = CEL.est, i = s ? s.fila.findIndex(m => m.meu || m.junto) : -1, mostra = i >= 0 && !!s.atual && !s.atual.meu && !s.atual.junto && !s.parada && s.resta !== undefined;
-  $('#celEspera').hidden = !mostra; if (!mostra) return;
+  $('#celEspera').hidden = !mostra; if (!mostra) { celMini(''); return; }
   const passou = s.fase === 'tocando' && !s.pausado ? (Date.now() - CEL.recebido) / 1000 : 0, min = Math.max(1, Math.round(filaEspera(s.fila, i, s.resta - passou) / 60));
   $('#celEspera').textContent = `Sua vez em mais ou menos ${min === 1 ? '1 minuto' : `${min} minutos`}`;
+  celMini(`sua vez em ${min} min`);
+}
+/* nas outras abas, uma linha no topo diz o que está acontecendo na TV e leva para a fila */
+function celMini(espera) {
+  const s = CEL.est, a = s && s.atual, b = $('#celMini'), eu = m => !!m && (m.meu || m.junto), vez = s && !s.parada && eu(a), prox = s && !s.parada && a && !vez && eu(s.fila[0]);
+  b.classList.toggle('chama', !!(s && (vez || prox || s.livre)));
+  b.textContent = !s ? '' : s.parada ? 'Intervalo' : s.livre ? 'Quem canta esta? Toque para ver' : vez ? 'É a sua vez!' : prox ? 'Você é o próximo!' : a ? `${a.nome} ${s.fase === 'chamada' ? 'vai cantar' : 'está cantando'}${espera ? ', ' + espera : ''}` : s.fila.length ? 'A festa ainda não começou' : '';
+  b.hidden = !b.textContent;
 }
 setInterval(celEspera, 15000);
 
@@ -140,30 +156,35 @@ function celMostra() {
   $('#celVez').classList.toggle('minha', minha);
   $('#celQuem').textContent = !s ? '' : parada ? 'Intervalo' : livre ? 'Quem canta esta?' : !a ? (fila.length ? 'A festa ainda não começou' : 'A fila está vazia') : minha ? 'É a sua vez!' : `${a.nome} ${s.fase === 'chamada' ? 'vai cantar' : 'está cantando'}`;
   $('#celTit').textContent = !s ? '' : parada ? (minha ? 'Na volta, é a sua vez' : a ? `Na volta, quem canta é ${a.nome}` : 'A festa já volta') : livre ? livre.tit : a ? a.tit : fila.length ? 'Esperando a TV começar' : 'Escolha a primeira música';
+  const mus = livre || (!parada && a); $('#celCapa').hidden = !mus; if (mus && $('#celCapa').dataset.vid !== mus.vid) { $('#celCapa').dataset.vid = mus.vid; $('#celCapa').src = capa(mus.vid); }
+  if (s && CEL.entrou && !CEL.chegou) { CEL.chegou = true; if (minha || falta >= 0) celAba('fila'); } /* quem já tem música na fila volta para ela */
+  $('#celVaiPor').hidden = !s || !!livre || falta >= 0 || minha; $('#celVaiPor').textContent = a || fila.length ? 'Pôr uma música' : 'Escolher a primeira música';
   $('#celCtl').hidden = !minha;
   if (minha) { $('#celJa').hidden = !chamada; $('#celPausa').hidden = $('#celVolta').hidden = s.fase !== 'tocando'; $('#celPausa').textContent = s.pausado ? 'Continuar' : 'Pausar'; }
   if (minha) celBotaoVou();
   $('#celEu').hidden = !livre; $('#celSorteia').hidden = !s || !s.temLivre || !!livre;
   $('#celDepois').hidden = !passa || !fila.some(m => m.dono !== dono); $('#celDepois').onclick = () => celManda({ t: 'depois', id: passa.id });
   const agora = minha && !parada; /* na volta do intervalo treme de novo */
-  if (agora && !CEL.eraMinha) { previaFecha(); $('#letra').close(); } /* a música dela vai tocar na TV, e o botão Vou cantar não pode ficar coberto */
+  if (agora && !CEL.eraMinha) { celAba('fila'); $('#letra').close(); } /* a música dela vai tocar na TV, e o botão Vou cantar não pode ficar coberto */
   $('#celLetra').hidden = !a || parada; letraSegue(a);
   if (agora && !CEL.eraMinha) celTreme([300, 100, 300, 100, 300]);
   CEL.eraMinha = agora;
   $('#celProx').hidden = !prox;
   if (CEL.entrou && prox && CEL.avisou !== fila[0].id) { CEL.avisou = fila[0].id; celTreme([200, 100, 200]); toast('Você é o próximo! Prepare-se para cantar.'); }
-  celAcesa(CEL.entrou && (agora || prox) || $('#letra').open);
+  celAcesa(CEL.entrou && (agora || prox) || letraVe());
   document.title = CEL.entrou && agora ? '🎤 É a sua vez!' : CEL.entrou && prox ? '🎤 Você é o próximo' : 'Karaokê da Família';
   const gente = (s && s.gente) || []; $('#celGenteBloco').hidden = !gente.length; $('#celGenteTit').textContent = `Na sala (${gente.length})`; desenhaGente($('#celGente'), gente, 40); celComLista(gente);
   histMostra(); hojePinta(); celEspera();
   if (CEL.troca && s && !fila.some(m => m.id === CEL.troca.id)) { celTroca(null); celRecado('A música que você ia trocar já saiu da fila.', true); }
   const deQuem = minha ? a : prox ? fila[0] : null, obs = deQuem && (histLe().find(v => v.vid === deQuem.vid) || {}).obs; $('#celObs').hidden = !obs; $('#celObs').textContent = obs ? 'Sua anotação: ' + obs : '';
-  $('#celFilaTit').textContent = falta < 0 ? 'Fila' : falta === 0 ? 'Fila: você é o próximo nome' : `Fila: ${falta} antes de você`;
-  desenhaFila($('#celFila'), fila, 'Ninguém esperando.', m => {
-    if (m.junto) return [['✕', 'Sair do dueto', () => celManda({ t: 'rem', id: m.id })]];
-    if (!m.meu) return [];
-    const ops = [['⇄', 'Trocar a música', () => celTroca({ id: m.id, tit: m.tit })], ['✕', 'Tirar da fila', () => celManda({ t: 'rem', id: m.id })]];
-    if (fila.find(x => x.meu) !== m) ops.unshift(['↑', 'Cantar antes', () => celManda({ t: 'sobe', id: m.id })]);
+  $('#celFilaTit').textContent = fila.length ? `Próximas (${fila.length})` : 'Próximas';
+  /* os botões da própria música ficam atrás do ⋯, com o nome do que fazem */
+  const abre = m => { CEL.menu = CEL.menu === m.id ? 0 : m.id; celMostra(); }, rem = m => celManda({ t: 'rem', id: m.id });
+  desenhaFila($('#celFila'), fila, 'Ninguém esperando.', m => meu(m) ? [['⋯', 'Opções', () => abre(m), CEL.menu === m.id]] : [], m => {
+    if (CEL.menu !== m.id || !meu(m)) return [];
+    if (m.junto) return [['Sair do dueto', () => rem(m)]];
+    const ops = [['Trocar a música', () => celTroca({ id: m.id, tit: m.tit })], ['Tirar da fila', () => rem(m)]];
+    if (fila.find(x => x.meu) !== m) ops.unshift(['Cantar antes', () => celManda({ t: 'sobe', id: m.id })]);
     return ops;
   });
 }

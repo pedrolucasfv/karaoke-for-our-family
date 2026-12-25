@@ -247,7 +247,7 @@ function tvMudou() {
   $('#tvParada').hidden = !parada; $('#tvLivre').hidden = !livre; $('#tvSorteia').hidden = !temLivre;
   $('#paTxt').textContent = a ? `Na volta, quem canta é ${tvNomes(a)}.` : 'Enquanto isso, podem ir pondo músicas na fila.';
   if (livre) { $('#liTit').textContent = livre.tit; $('#liCapa').src = capa(livre.vid); }
-  $('#tvPara').disabled = !TV.F.comecou; $('#tvPara').textContent = TV.F.intervalo ? (parada ? 'Voltar' : 'Cancelar intervalo') : 'Intervalo';
+  $('#tvPara').disabled = !TV.F.comecou; $('#tvPara').textContent = TV.F.intervalo ? (parada ? 'Voltar do intervalo' : 'Cancelar intervalo') : 'Intervalo';
   const pronta = !a && fila.length > 0; /* tem música e a festa ainda não começou */
   $('#tvVazia').hidden = TV.fase !== 'vazia' || parada || !!livre; $('#tvComeca').hidden = !pronta;
   $('#vzTit').textContent = pronta ? 'Vamos começar?' : 'Quem começa?';
@@ -272,6 +272,8 @@ function tvBotaoJa() { $('#chJa').textContent = `Começar (${Math.max(TV.falta, 
 
 $('#chJa').onclick = tvToca;
 $('#tvComeca').onclick = tvComeca;
+/* o menu Mais fecha depois da escolha ou com um toque fora */
+document.addEventListener('click', e => { const m = $('#tvMenu'); if (m.open && !e.target.closest('#tvMenu summary')) m.open = false; });
 $('#tvPara').onclick = $('#paVolta').onclick = tvIntervalo;
 $('#tvSorteia').onclick = $('#liOutra').onclick = tvSorteia;
 $('#liTodos').onclick = tvTodos;
