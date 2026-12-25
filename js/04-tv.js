@@ -38,7 +38,8 @@ function tvConecta() {
 function tvOuve(m) {
   if (m.tv) { if (m.t === 'assumiu' && m.id !== TV.id) tvLargou(); return; }
   const pid = m.de; if (typeof pid !== 'string' || !/^[a-z0-9]{16}$/.test(pid)) return;
-  if (m.t === 'oi') {
+  if (m.t === 'tem') TV.rede.manda({ tv: 1, t: 'viva' });
+  else if (m.t === 'oi') {
     const nova = !TV.con.has(pid), p = TV.F.pessoas[pid], nome = tvNomeLivre(pid, m.nome);
     TV.con.set(pid, Date.now());
     if (nova || m.quer || !p || p.nome !== nome) { filaPessoa(TV.F, pid, nome); tvMudou(); }
