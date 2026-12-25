@@ -3,6 +3,10 @@
 A versão atual aparece no rodapé do menu. Cada vez que algo novo vai para o site, o número sobe aqui e em `VERSAO` (`js/02-base.js`); quem faz isso é `node ferramentas/subir-versao.js 1.x`.
 Número grande (1.x) = novidade; número depois do segundo ponto (1.4.1) = correção pequena.
 
+## 1.12 · 25/12/2026
+- 📜 **Letra da música:** o botão "Letra" no celular abre a letra da música que está tocando na TV, das que aparecem na busca e das suas músicas. A da TV troca sozinha quando a música muda.
+- 🔎 **Procurar outra letra:** se vier a errada, procure pelo nome e escolha; o celular lembra da sua escolha.
+
 ## 1.11 · 25/12/2026
 - 🔁 **Já cantada hoje:** a busca e as suas músicas avisam quando a música já tocou hoje ou está na fila, mesmo em outra versão, e dizem de quem.
 - ⏱️ **Duração do vídeo:** aparece no canto da capa.

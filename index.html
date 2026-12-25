@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=1.11">
+<link rel="stylesheet" href="css/estilo.css?v=1.12">
 </head>
 <body>
 
@@ -124,6 +124,7 @@
     <p class="prox" id="celProx" hidden>Você é o próximo! Fique com o celular na mão.</p>
     <p class="espera" id="celEspera" hidden></p><p class="obs" id="celObs" hidden></p>
     <div class="linha" id="celCtl" hidden><button class="bt forte" id="celJa"></button><button class="bt" id="celPausa">Pausar</button><button class="bt" id="celVolta">Recomeçar</button><button class="bt" id="celPula">Pular minha música</button></div>
+    <button class="bt" id="celLetra" hidden>Letra da música</button>
     <button class="bt" id="celDepois" hidden>Agora não, cantar depois</button>
     <button class="bt forte" id="celEu" hidden>Eu canto!</button>
     <button class="bt" id="celSorteia" hidden>Sem ideia? Sortear uma música</button>
@@ -166,21 +167,34 @@
   <section class="bloco soSala"><h2 id="celFilaTit">Fila</h2><ol class="fila" id="celFila"></ol></section>
 </main>
 
+<!-- CELULAR: letra da música -->
+<dialog id="letra" aria-labelledby="leTit">
+  <header><div><h2 id="leTit"></h2><p class="fraco" id="leCantor"></p></div><button class="bt" type="button" id="leFecha">Fechar</button></header>
+  <p class="recado" id="leRecado" role="status"></p>
+  <div id="leTxt" tabindex="0" role="region" aria-label="Letra"></div>
+  <details id="leOutra">
+    <summary>Procurar outra letra</summary>
+    <form class="linha" id="formLetra"><input id="leBusca" type="search" enterkeyhint="search" autocomplete="off" aria-label="Nome da música e do cantor"><button class="bt forte">Procurar</button></form>
+    <ul id="leLista"></ul>
+  </details>
+</dialog>
+
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/01-fila.js?v=1.11"></script>
-<script src="js/02-base.js?v=1.11"></script>
-<script src="js/03-rede.js?v=1.11"></script>
-<script src="js/04-tv.js?v=1.11"></script>
-<script src="js/05-celular.js?v=1.11"></script>
-<script src="js/06-busca.js?v=1.11"></script>
-<script src="js/07-memoria.js?v=1.11"></script>
-<script src="js/08-escolher.js?v=1.11"></script>
-<script src="js/09-historico.js?v=1.11"></script>
-<script src="js/10-sugestoes.js?v=1.11"></script>
-<script src="js/11-casa.js?v=1.11"></script>
-<script src="js/12-novidades.js?v=1.11"></script>
-<script src="js/13-inicio.js?v=1.11"></script>
+<script src="js/01-fila.js?v=1.12"></script>
+<script src="js/02-base.js?v=1.12"></script>
+<script src="js/03-rede.js?v=1.12"></script>
+<script src="js/04-tv.js?v=1.12"></script>
+<script src="js/05-celular.js?v=1.12"></script>
+<script src="js/06-busca.js?v=1.12"></script>
+<script src="js/07-memoria.js?v=1.12"></script>
+<script src="js/08-escolher.js?v=1.12"></script>
+<script src="js/09-historico.js?v=1.12"></script>
+<script src="js/10-sugestoes.js?v=1.12"></script>
+<script src="js/11-casa.js?v=1.12"></script>
+<script src="js/12-novidades.js?v=1.12"></script>
+<script src="js/13-letra.js?v=1.12"></script>
+<script src="js/14-inicio.js?v=1.12"></script>
 </body>
 </html>

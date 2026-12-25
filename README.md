@@ -44,13 +44,16 @@ Scripts clássicos, carregados em ordem e no mesmo escopo global (como no Duelo 
 | `js/10-sugestoes.js` | Nomes de músicas para cantar, a partir do histórico |
 | `js/11-casa.js` | Procurar e salvar músicas fora da sala; link das favoritas (`#l=`) |
 | `js/12-novidades.js` | Tela Novidades (lê o `CHANGELOG.md`) |
-| `js/13-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
+| `js/13-letra.js` | Letra da música no celular (LRCLIB) |
+| `js/14-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
 
 Conexão: as mensagens passam pelo Supabase Realtime, no mesmo projeto do Duelo de Blocos. Nada é gravado no banco. Ao mudar um `js/` ou `css/`, suba a versão (abaixo), senão o celular pode misturar versões.
 
 Busca: YouTube Data API, 100 buscas grátis por dia para todo mundo junto. A chave em `js/06-busca.js` é pública de propósito: no Google Cloud ela só vale para este site e para essa API, por isso a busca não funciona em `localhost`. Se o endereço do site mudar, atualize a restrição.
 
 Sugestões: o celular pergunta ao catálogo aberto do iTunes (sem chave) quem canta as músicas do histórico e quais são as mais ouvidas desse cantor. Só os títulos vão para lá, e o resultado fica guardado no celular por 30 dias.
+
+Letra: vem do LRCLIB (aberto, sem chave, letras mandadas por voluntários). O celular manda o nome da música, e o iTunes ajuda quando o título do vídeo não basta. As últimas 60 letras ficam guardadas no celular.
 
 Versões: toda mudança que vai para a `main` sobe o número (1.x novidade, 1.x.y correção). Anote no `CHANGELOG.md` e rode `node ferramentas/subir-versao.js 1.x`, que muda o rodapé e o `?v=` dos arquivos.
 

@@ -146,12 +146,13 @@ function celMostra() {
   $('#celEu').hidden = !livre; $('#celSorteia').hidden = !s || !s.temLivre || !!livre;
   $('#celDepois').hidden = !passa || !fila.some(m => m.dono !== dono); $('#celDepois').onclick = () => celManda({ t: 'depois', id: passa.id });
   const agora = minha && !parada; /* na volta do intervalo treme de novo */
-  if (agora && !CEL.eraMinha) previaFecha(); /* a música dela vai tocar na TV */
+  if (agora && !CEL.eraMinha) { previaFecha(); $('#letra').close(); } /* a música dela vai tocar na TV, e o botão Vou cantar não pode ficar coberto */
+  $('#celLetra').hidden = !a || parada; letraSegue(a);
   if (agora && !CEL.eraMinha) celTreme([300, 100, 300, 100, 300]);
   CEL.eraMinha = agora;
   $('#celProx').hidden = !prox;
   if (CEL.entrou && prox && CEL.avisou !== fila[0].id) { CEL.avisou = fila[0].id; celTreme([200, 100, 200]); toast('Você é o próximo! Prepare-se para cantar.'); }
-  celAcesa(CEL.entrou && (agora || prox));
+  celAcesa(CEL.entrou && (agora || prox) || $('#letra').open);
   document.title = CEL.entrou && agora ? '🎤 É a sua vez!' : CEL.entrou && prox ? '🎤 Você é o próximo' : 'Karaokê da Família';
   const gente = (s && s.gente) || []; $('#celGenteBloco').hidden = !gente.length; $('#celGenteTit').textContent = `Na sala (${gente.length})`; desenhaGente($('#celGente'), gente, 40); celComLista(gente);
   histMostra(); hojePinta(); celEspera();

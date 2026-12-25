@@ -1,7 +1,7 @@
 'use strict';
 /* BASE: atalhos de tela, o que fica guardado no aparelho e a lista da fila */
 /* a cada mudança publicada: anote no CHANGELOG.md e rode node ferramentas/subir-versao.js 1.x */
-const VERSAO = '1.11', VERSAO_DATA = '25/12/2026';
+const VERSAO = '1.12', VERSAO_DATA = '25/12/2026';
 const $ = s => document.querySelector(s);
 const PREFIXO = 'karaoke-familia-'; /* o nome do canal da sala é PREFIXO + código */
 const LETRAS = 'ABCDEFGHJKLMNPQRTUVWXY'; /* sem I, O, S, Z, que confundem com números */
@@ -16,7 +16,7 @@ const guarda = {
 function sorteia(n, letras) { return Array.from(crypto.getRandomValues(new Uint32Array(n)), x => letras[x % letras.length]).join(''); }
 function show(id) { previaFecha(); document.querySelectorAll('.tela').forEach(t => t.classList.toggle('ativa', t.id === id)); }
 let toastT = 0;
-function toast(txt) { const t = $('#toast'); t.textContent = txt; t.classList.add('vis'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('vis'), 5000); }
+function toast(txt) { const t = $('#toast'); (document.querySelector('dialog[open]') || document.body).append(t); /* uma janela aberta cobriria o aviso */ t.textContent = txt; t.classList.add('vis'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('vis'), 5000); }
 const capa = vid => `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`;
 
 /* confere no YouTube se o vídeo existe e se pode tocar fora de lá, e pega o título */

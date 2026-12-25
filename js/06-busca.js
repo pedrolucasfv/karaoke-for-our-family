@@ -57,7 +57,7 @@ function linhaMusica(v, poe, fav) {
   const c = document.createElement('button'); c.type = 'button'; c.className = 'ouvir'; c.title = 'Ouvir um pedaço'; c.setAttribute('aria-label', 'Ouvir um pedaço: ' + v.tit); c.setAttribute('aria-expanded', false);
   if (v.dur) { const t = document.createElement('span'); t.className = 'dur'; t.textContent = durTxt(v.dur); c.append(t); }
   c.prepend(img); c.onclick = () => previaAbre(li, v, !fav);
-  o.append(bt); if (fav) o.append(botaoFav(v)); d.append(b, s);
+  o.append(bt); if (fav) o.append(botaoLetra(v), botaoFav(v)); d.append(b, s);
   const linha = (cls, txt) => { const p = document.createElement('p'); p.className = cls; p.textContent = txt; d.append(p); };
   if (v.obs) linha('obs', '✎ ' + v.obs);
   if (v.nota) linha(v.nota > 0 ? 'nota' : 'nota ruim', v.nota > 0 ? '👍 Versão aprovada' : '👎 Não gostaram desta versão');

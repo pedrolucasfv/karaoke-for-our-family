@@ -89,4 +89,4 @@ function sugMostra() {
 }
 $('#sugMais').onclick = () => { sugPos += SUG_MOSTRA; sugMostra(); };
 
-if (typeof module !== 'undefined') module.exports = { sugLimpa, sugNome, sugEscolhe, sugMistura, mesmaMusica };
+if (typeof module !== 'undefined') module.exports = { sugLimpa, sugNome, sugEscolhe, sugMistura, mesmaMusica, palavras, sugPede };
