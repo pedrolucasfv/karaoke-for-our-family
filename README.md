@@ -24,6 +24,8 @@ Antes de cada música, a pessoa (ou o par do dueto) tem 15 segundos para tocar e
 
 Em "Mais" → "Opções da sala", quem está na TV pode desligar essa confirmação (a música começa sozinha no fim da contagem), mudar a contagem para 10 ou 30 segundos e desligar o sorteio automático. Fica guardado no navegador da TV e vale para as próximas salas.
 
+Acompanhar o vídeo (em teste, desligado de início): com a opção ligada, o celular abre o mesmo vídeo sem som e segue o ponto em que a TV está.
+
 Intervalo: a música que está tocando termina e a fila espera até alguém tocar em "Voltar" na TV.
 
 Sem ideia: com a fila vazia, a TV sorteia uma música que já passou por ela (sozinha depois de 30 segundos, ou no botão) e quem tocar primeiro em "Eu canto!" fica com ela.
@@ -47,7 +49,8 @@ Scripts clássicos, carregados em ordem e no mesmo escopo global (como no Duelo 
 | `js/11-casa.js` | Procurar e salvar músicas fora da sala; link das favoritas (`#l=`) |
 | `js/12-novidades.js` | Tela Novidades (lê o `CHANGELOG.md`) |
 | `js/13-letra.js` | Letra da música no celular (LRCLIB) |
-| `js/14-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
+| `js/14-acompanhar.js` | O vídeo da TV no celular, sem som e sincronizado |
+| `js/15-inicio.js` | Tela inicial e link `?s=CÓDIGO` |
 
 Conexão: as mensagens passam pelo Supabase Realtime, no mesmo projeto do Duelo de Blocos. Nada é gravado no banco. Ao mudar um `js/` ou `css/`, suba a versão (abaixo), senão o celular pode misturar versões.
 

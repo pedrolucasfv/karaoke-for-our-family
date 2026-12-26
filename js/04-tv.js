@@ -1,12 +1,12 @@
 'use strict';
 /* TV: cria a sala, é a dona da fila, toca os vídeos e manda o estado para os celulares */
 /* opções da sala: quem está na TV escolhe, e valem também para as próximas salas abertas nela.
-   confirma: a pessoa precisa tocar em "Vou cantar"; espera: segundos da contagem; sorteia: sorteia sozinha quando a fila fica vazia */
-const OPCOES = { confirma: true, espera: 15, sorteia: true };
+   confirma: a pessoa precisa tocar em "Vou cantar"; espera: segundos da contagem; sorteia: sorteia sozinha quando a fila fica vazia; segue: os celulares podem acompanhar o vídeo */
+const OPCOES = { confirma: true, espera: 15, sorteia: true, segue: false };
 const tvOp = () => ({ ...OPCOES, ...guarda.get('opcoes') });
 const SEM_SINAL = 40000, VIVA = 10, SEM_IDEIA = 30, LONGE = 30 * 60000; /* ms sem ouvir um celular; de quantos em quantos segundos a TV diz que está viva; segundos de fila vazia até sortear uma música; ms que um ausente continua na lista da sala */
 /* fase: 'vazia' | 'chamada' (contagem com o nome de quem vai cantar) | 'tocando' */
-const TV = { cod: null, F: null, fase: 'vazia', falta: 0, vai: false, livre: null, ultLivre: '', semLivre: false, vazio: 0, tocou: 0, durVista: {}, pausado: false, rede: null, id: '', con: new Map(), yt: null, ytPronto: false, tick: 0, seg: 0 };
+const TV = { cod: null, F: null, fase: 'vazia', falta: 0, vai: false, livre: null, ultLivre: '', semLivre: false, vazio: 0, tocou: 0, durVista: {}, pausado: false, rede: null, id: '', con: new Map(), yt: null, ytPronto: false, tick: 0, seg: 0, segue: 0 };
 /* con: pid -> última vez que o celular deu sinal */
 
 function tvSalva() { guarda.set('tv', { cod: TV.cod, F: TV.F, em: Date.now() }); }
@@ -104,6 +104,7 @@ async function tvPedido(pid, m) {
   else if (m.t === 'sobe') { if (filaSubir(TV.F, pid, m.id)) tvMudou(); }
   else if (m.t === 'depois') tvDepois(pid, m.id);
   else if (m.t === 'livre') { if (!TV.livre) tvSorteia(); }
+  else if (m.t === 'segue') { TV.segue = Date.now(); tvPos(pid, m.n); }
   else if (m.t === 'eu') tvPegaLivre(pid, m.vid);
   /* o id evita que um toque atrasado pule a música da pessoa seguinte */
   else if (tvCanta(pid) && m.id === TV.F.atual.id) { if (m.t === 'pula') tvProxima(); else if (m.t === 'pausa') tvPausa(); else if (m.t === 'ja') tvToca(); else if (m.t === 'volta') tvRecomeca(); }
@@ -126,6 +127,11 @@ function tvResta() {
   const a = TV.F.atual; if (!a) return 0;
   if (TV.fase !== 'tocando') return TV.falta + (a.dur || DUR_MEDIA);
   return Math.round((TV.yt.getDuration() || a.dur || DUR_MEDIA) - (TV.yt.getCurrentTime() || 0));
+}
+/* em que segundo o vídeo está, para os celulares que acompanham; só manda se algum pediu há pouco (js/14-acompanhar.js) */
+function tvPos(pid, n) {
+  if (!TV.F.atual || TV.fase !== 'tocando' || !tvOp().segue || Date.now() - TV.segue > 40000) return;
+  TV.rede.manda({ tv: 1, t: 'pos', vid: TV.F.atual.vid, s: TV.yt.getCurrentTime() || 0, anda: TV.yt.getPlayerState() === YT.PlayerState.PLAYING, ...(pid && { para: apelido(pid), n }) });
 }
 function tvRecomeca() { if (TV.fase !== 'tocando') return; TV.yt.seekTo(0, true); TV.yt.playVideo(); setTimeout(tvMudou, 500); }
 /* tocou o bastante para a pessoa saber se a versão era boa */
@@ -212,11 +218,12 @@ function tvTick() {
   if (TV.fase === 'tocando' && TV.ytPronto) { if (!TV.pausado) TV.tocou++; const d = TV.yt.getDuration(); $('#tvTit').style.setProperty('--p', d ? `${100 * TV.yt.getCurrentTime() / d}%` : '0%'); }
   for (const [pid, visto] of TV.con) if (Date.now() - visto > SEM_SINAL) { TV.con.delete(pid); tvMudou(); }
   if (TV.seg % 60 === 59) tvMostraGente(); /* tira da lista quem sumiu faz tempo */
+  if (TV.seg % 3 === 0) tvPos();
   if (++TV.seg % VIVA === 0) TV.rede.manda({ tv: 1, t: 'viva' });
 }
 
 function tvYt() {
-  window.onYouTubeIframeAPIReady = () => {
+  ytApi().then(() => {
     TV.yt = new YT.Player('player', {
       width: '100%', height: '100%', playerVars: { autoplay: 1, rel: 0, fs: 0, playsinline: 1, iv_load_policy: 3, origin: location.origin },
       events: {
@@ -234,8 +241,7 @@ function tvYt() {
         onAutoplayBlocked: () => toast('Clique no vídeo para o som começar.'),
       },
     });
-  };
-  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => tvAlerta('Não consegui carregar o YouTube. Confira a internet e recarregue a página.'); document.head.append(s);
+  }, () => tvAlerta('Não consegui carregar o YouTube. Confira a internet e recarregue a página.'));
 }
 async function tvAcordada() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (TV.cod && !document.hidden) tvAcordada(); });
@@ -263,13 +269,13 @@ function tvMudou() {
   tvMostraGente();
   desenhaFila($('#tvFila'), fila, 'Ninguém esperando.', m => [['✕', 'Tirar da fila', () => { if (filaRemover(TV.F, null, m.id)) tvMudou(); }]]);
   TV.rede.manda({
-    tv: 1, t: 'est', fase: TV.fase, falta: TV.falta, confirma: tvOp().confirma, parada, livre, temLivre, pausado: TV.pausado, resta: tvResta(), hoje: tvTocadas().slice(-40).map(m => ({ vid: m.vid, tit: m.tit.slice(0, 90), nome: m.nome })),
+    tv: 1, t: 'est', fase: TV.fase, falta: TV.falta, confirma: tvOp().confirma, segue: tvOp().segue, parada, livre, temLivre, pausado: TV.pausado, resta: tvResta(), hoje: tvTocadas().slice(-40).map(m => ({ vid: m.vid, tit: m.tit.slice(0, 90), nome: m.nome })),
     nomes: Object.fromEntries([...TV.con.keys()].map(pid => [apelido(pid), tvNome(pid)])),
     gente: tvGente(),
     atual: a && { id: a.id, vid: a.vid, tit: a.tit, nome: tvNomes(a), dono: apelido(a.pid), com: a.com && apelido(a.com) },
     fila: fila.map(({ pid, com, ...m }) => ({ ...m, dono: apelido(pid), com: com && apelido(com) })),
   });
-  hojePinta(); tvDuracoes();
+  tvPos(); hojePinta(); tvDuracoes();
 }
 function tvBotaoJa() { $('#chJa').textContent = `Começar (${Math.max(TV.falta, 0)})`; }
 
@@ -284,8 +290,8 @@ $('#liNao').onclick = () => { TV.livre = null; TV.semLivre = true; tvMudou(); };
 $('#tvPausa').onclick = tvPausa;
 $('#tvVolta').onclick = tvRecomeca;
 $('#tvPula').onclick = () => tvProxima();
-$('#tvOpcoes').onclick = () => { const o = tvOp(); $('#opConfirma').checked = o.confirma; $('#opEspera').value = o.espera; $('#opSorteia').checked = o.sorteia; $('#opcoes').showModal(); };
-$('#opcoes').onchange = () => { guarda.set('opcoes', { confirma: $('#opConfirma').checked, espera: Number($('#opEspera').value), sorteia: $('#opSorteia').checked }); tvMudou(); };
+$('#tvOpcoes').onclick = () => { const o = tvOp(); $('#opConfirma').checked = o.confirma; $('#opEspera').value = o.espera; $('#opSorteia').checked = o.sorteia; $('#opSegue').checked = o.segue; $('#opcoes').showModal(); };
+$('#opcoes').onchange = () => { guarda.set('opcoes', { confirma: $('#opConfirma').checked, espera: Number($('#opEspera').value), sorteia: $('#opSorteia').checked, segue: $('#opSegue').checked }); tvMudou(); };
 $('#opFecha').onclick = () => $('#opcoes').close();
 $('#opcoes').onclick = e => { if (e.target === $('#opcoes')) $('#opcoes').close(); }; /* clique fora do painel */
 $('#tvCheia').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast('Este navegador não deixa usar tela cheia.')); };

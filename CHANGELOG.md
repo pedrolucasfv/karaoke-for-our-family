@@ -3,6 +3,9 @@
 A versão atual aparece no rodapé do menu. Cada vez que algo novo vai para o site, o número sobe aqui e em `VERSAO` (`js/02-base.js`); quem faz isso é `node ferramentas/subir-versao.js 1.x`.
 Número grande (1.x) = novidade; número depois do segundo ponto (1.4.1) = correção pequena.
 
+## 1.15 · 26/12/2026
+- 📱 **Acompanhar o vídeo no celular (em teste):** veja no celular o mesmo vídeo da TV, sem som e no mesmo ponto, para ler a letra de perto. Ligue na TV em "Mais", "Opções da sala"; o botão aparece na aba Fila. Se ficar um pouco fora do tempo, use Atrasar e Adiantar.
+
 ## 1.14 · 25/12/2026
 - ⚙️ **Opções da sala:** na TV, em "Mais", escolha se cada pessoa precisa confirmar no celular antes de cantar, de quantos segundos é a contagem e se a TV sorteia uma música quando a fila fica vazia. As escolhas ficam guardadas para as próximas salas.
 

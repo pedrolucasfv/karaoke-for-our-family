@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=1.14">
+<link rel="stylesheet" href="css/estilo.css?v=1.15">
 </head>
 <body>
 
@@ -99,6 +99,7 @@
       <header><h2 id="opTit">Opções da sala</h2><button class="bt" type="button" id="opFecha">Fechar</button></header>
       <label class="opcao" for="opConfirma"><input type="checkbox" id="opConfirma"><span><b>Confirmar no celular antes de cantar</b><small>A música só começa se a pessoa tocar em "Vou cantar". Se não tocar, ela perde a vez. Desligado, a música começa sozinha no fim da contagem.</small></span></label>
       <label class="opcao" for="opSorteia"><input type="checkbox" id="opSorteia"><span><b>Sortear música quando a fila ficar vazia</b><small>Depois de 30 segundos sem ninguém na fila, a TV sugere uma música.</small></span></label>
+      <label class="opcao" for="opSegue"><input type="checkbox" id="opSegue"><span><b>Acompanhar o vídeo no celular (em teste)</b><small>Cada pessoa pode ver no celular o mesmo vídeo da TV, sem som e no mesmo ponto, para ler a letra de perto. Gasta internet do celular.</small></span></label>
       <label for="opEspera"><b>Contagem antes de cada música</b></label>
       <select id="opEspera"><option value="10">10 segundos</option><option value="15">15 segundos</option><option value="30">30 segundos</option></select>
       <p class="fraco">Fica guardado nesta TV para as próximas salas. O tempo da contagem muda a partir da próxima música.</p>
@@ -140,6 +141,12 @@
     <div class="linha" id="celCtl" hidden><button class="bt forte" id="celJa"></button><button class="bt" id="celPausa">Pausar</button><button class="bt" id="celVolta">Recomeçar</button><button class="bt" id="celPula">Pular</button></div>
     <button class="bt forte" id="celEu" hidden>Eu canto!</button>
     <button class="bt forte" id="celVaiPor" hidden></button>
+    <button class="bt" id="celSegue" hidden>Acompanhar o vídeo</button>
+    <div id="segue" hidden>
+      <div id="seCaixa"></div>
+      <p class="recado" id="seRecado" role="status"></p>
+      <div class="linha"><button class="acao" id="seAtrasa">Atrasar</button><span class="fraco" id="seAjuste" role="status"></span><button class="acao" id="seAdianta">Adiantar</button></div>
+    </div>
     <button class="bt" id="celLetra" hidden>Ver a letra</button>
     <button class="bt" id="celDepois" hidden>Agora não, cantar depois</button>
     <button class="bt" id="celSorteia" hidden>Sem ideia? Sortear uma música</button>
@@ -205,19 +212,20 @@
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="js/01-fila.js?v=1.14"></script>
-<script src="js/02-base.js?v=1.14"></script>
-<script src="js/03-rede.js?v=1.14"></script>
-<script src="js/04-tv.js?v=1.14"></script>
-<script src="js/05-celular.js?v=1.14"></script>
-<script src="js/06-busca.js?v=1.14"></script>
-<script src="js/07-memoria.js?v=1.14"></script>
-<script src="js/08-escolher.js?v=1.14"></script>
-<script src="js/09-historico.js?v=1.14"></script>
-<script src="js/10-sugestoes.js?v=1.14"></script>
-<script src="js/11-casa.js?v=1.14"></script>
-<script src="js/12-novidades.js?v=1.14"></script>
-<script src="js/13-letra.js?v=1.14"></script>
-<script src="js/14-inicio.js?v=1.14"></script>
+<script src="js/01-fila.js?v=1.15"></script>
+<script src="js/02-base.js?v=1.15"></script>
+<script src="js/03-rede.js?v=1.15"></script>
+<script src="js/04-tv.js?v=1.15"></script>
+<script src="js/05-celular.js?v=1.15"></script>
+<script src="js/06-busca.js?v=1.15"></script>
+<script src="js/07-memoria.js?v=1.15"></script>
+<script src="js/08-escolher.js?v=1.15"></script>
+<script src="js/09-historico.js?v=1.15"></script>
+<script src="js/10-sugestoes.js?v=1.15"></script>
+<script src="js/11-casa.js?v=1.15"></script>
+<script src="js/12-novidades.js?v=1.15"></script>
+<script src="js/13-letra.js?v=1.15"></script>
+<script src="js/14-acompanhar.js?v=1.15"></script>
+<script src="js/15-inicio.js?v=1.15"></script>
 </body>
 </html>
