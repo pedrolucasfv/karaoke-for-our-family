@@ -105,11 +105,22 @@ function buscaTela(o) {
   let vez = 0, sugT = 0, sugVez = 0; /* só a última pergunta pode mexer na tela, e uma busca vale mais que a sugestão */
   const solta = () => { if (o.lista.querySelector('.aberta')) previaFecha(); };
   const mostra = l => { solta(); o.lista.hidden = !l.length; o.lista.replaceChildren(...l.map(v => linhaMusica(v, o.poe, o.acoes))); };
+  /* só o nome: tocar nele é que faz a busca */
+  const linhaNome = m => {
+    const li = cria('li', 'nome'), b = cria('button', '', m.nome); b.append(cria('small', '', m.cantor)); li.append(b);
+    b.onclick = () => { o.input.value = `${m.nome} ${m.cantor}`; o.form.requestSubmit(); }; return li;
+  };
   o.input.oninput = () => {
     clearTimeout(sugT); const q = o.input.value.trim(); if (!q) { sugVez++; o.recado(''); mostra([]); } if (q.length < 2) return;
     sugT = setTimeout(async () => {
       const v = vez, s = ++sugVez, l = await o.sug(q);
-      if (v === vez && s === sugVez && l.length) { o.recado(''); mostra(l); }
+      const vale = () => v === vez && s === sugVez; if (!vale()) return;
+      if (l.length) { o.recado(''); mostra(l); }
+      /* depois das músicas conhecidas, nomes do catálogo; só quando a pessoa para de digitar */
+      await new Promise(f => setTimeout(f, 300)); if (!vale()) return;
+      const n = await nomesPede(q); if (!vale()) return;
+      if (!l.length && (n.length || o.lista.querySelector('.nome'))) { o.recado(''); mostra([]); }
+      if (n.length) { o.lista.hidden = false; o.lista.append(...n.map(linhaNome)); }
     }, 300);
   };
   o.form.onsubmit = async e => {

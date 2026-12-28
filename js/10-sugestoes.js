@@ -66,6 +66,39 @@ async function sugMusicasDe(id) {
   g[id] = { nome: dono.artistName, musicas, em: Date.now() }; guarda.set('sugCantor', g); return g[id];
 }
 
+/* ---------- nomes enquanto digita ---------- */
+/* cada palavra digitada começa alguma palavra do nome ou do cantor ("evid chit" acha Evidências, de Chitãozinho); sem repetir gravações, e no máximo 2 cantores por música */
+function nomesEscolhe(q, res) {
+  const ps = chaveBusca(q).split(' ').filter(Boolean), vistos = new Set(), vezes = {}, sai = [];
+  for (const r of res) {
+    const nome = sugNome(r.trackName || ''), cantor = r.artistName || '', ws = chaveBusca(`${nome} ${cantor}`).split(' '), k = chaveBusca(nome);
+    if (!k || nome.includes(' / ') || /kara[oô]k|tribut|playback|cover/i.test(`${r.trackName} ${cantor}`) || !ps.every(p => ws.some(w => w.startsWith(p)))) continue;
+    const c = chaveBusca(cantor).split(' ')[0]; if (vistos.has(`${k}|${c}`) || vezes[k] === 2) continue; /* o mesmo cantor, sozinho ou com convidado */
+    vistos.add(`${k}|${c}`); vezes[k] = (vezes[k] || 0) + 1; sai.push({ nome, cantor });
+  }
+  return sai.slice(0, NOMES_MOSTRA);
+}
+/* vem do Deezer (aberto, sem chave), que entende palavra pela metade; o iTunes não entende e recusa muitas perguntas seguidas.
+   O Deezer não libera fetch de outros sites, só a resposta em forma de script (JSONP) */
+let nomesN = 0;
+function nomesCatalogo(q) {
+  return new Promise((ok, falha) => {
+    const cb = 'nomesCb' + ++nomesN, s = document.createElement('script'), fim = (f, x) => { clearTimeout(limite); s.remove(); window[cb] = () => {}; /* resposta atrasada */ f(x); }, limite = setTimeout(() => fim(falha, new Error('deezer')), 6000);
+    window[cb] = r => { if (r && Array.isArray(r.data)) fim(ok, r.data.map(x => ({ trackName: x.title, artistName: x.artist && x.artist.name }))); else fim(falha, new Error('deezer')); };
+    s.onerror = () => fim(falha, new Error('deezer')); s.src = 'https://api.deezer.com/search?' + new URLSearchParams({ q, limit: 30, output: 'jsonp', callback: cb }); document.head.append(s);
+  });
+}
+/* guarda as respostas; se o catálogo falhar, dá um tempo */
+const NOMES_MOSTRA = 5, NOMES = { ja: new Map(), volta: 0 };
+async function nomesPede(q) {
+  const k = chaveBusca(q); if (k.length < 3) return [];
+  if (!NOMES.ja.has(k)) {
+    if (Date.now() < NOMES.volta) return [];
+    try { NOMES.ja.set(k, nomesEscolhe(q, await nomesCatalogo(q))); } catch (e) { NOMES.volta = Date.now() + 10000; return []; }
+  }
+  return NOMES.ja.get(k);
+}
+
 async function sugAtualiza() {
   if (sugRodando) { sugDeNovo = true; return; }
   sugRodando = true;
@@ -89,4 +122,4 @@ function sugMostra() {
 }
 $('#sugMais').onclick = () => { sugPos += SUG_MOSTRA; sugMostra(); };
 
-if (typeof module !== 'undefined') module.exports = { sugLimpa, sugNome, sugEscolhe, sugMistura, mesmaMusica, palavras, sugPede };
+if (typeof module !== 'undefined') module.exports = { sugLimpa, sugNome, sugEscolhe, sugMistura, mesmaMusica, palavras, sugPede, nomesEscolhe };

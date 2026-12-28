@@ -58,6 +58,8 @@ Busca: YouTube Data API, 100 buscas grátis por dia para todo mundo junto. A cha
 
 Sugestões: o celular pergunta ao catálogo aberto do iTunes (sem chave) quem canta as músicas do histórico e quais são as mais ouvidas desse cantor. Só os títulos vão para lá, e o resultado fica guardado no celular por 30 dias.
 
+Nomes enquanto digita: vêm do catálogo aberto do Deezer (sem chave), a partir de 3 letras. O texto digitado vai para lá, e a resposta chega como script (JSONP), porque o Deezer não aceita `fetch` de outros sites.
+
 Letra: vem do LRCLIB (aberto, sem chave, letras mandadas por voluntários). O celular manda o nome da música, e o iTunes ajuda quando o título do vídeo não basta. As últimas 60 letras ficam guardadas no celular.
 
 Versões: toda mudança que vai para a `main` sobe o número (1.x novidade, 1.x.y correção). Anote no `CHANGELOG.md` e rode `node ferramentas/subir-versao.js 1.x`, que muda o rodapé e o `?v=` dos arquivos.

@@ -1,7 +1,7 @@
 'use strict';
 /* CELULAR: entra na sala da TV, põe músicas e controla a própria vez */
 /* O celular dorme e perde a conexão o tempo todo; por isso ele reconecta sozinho com o mesmo pid (redeAbre), e a TV sabe que é a mesma pessoa. */
-const CEL = { cod: null, casa: false, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, avisou: 0, ate: 0, tela: null, procura: 0, direto: false, troca: null, recebido: 0, aba: '', chegou: false, menu: 0, perg: new Map(), n: 0 };
+const CEL = { cod: null, casa: false, pid: null, nome: '', rede: null, est: null, entrou: false, visto: 0, desde: 0, dormiu: 0, seg: 0, add: null, eraMinha: false, avisou: 0, faltam: 0, ate: 0, tela: null, procura: 0, direto: false, troca: null, recebido: 0, aba: '', chegou: false, menu: 0, perg: new Map(), n: 0 };
 
 /* O código sai do endereço: a página reaberta cai no menu, que oferece "Voltar para a sala" (kr_sala) se ela ainda estiver aberta.
    Primeiro procura a sala (#procura); só pede o nome ou entra depois que a TV responde. */
@@ -11,7 +11,7 @@ function celAbrir(cod, direto) {
   CEL.cod = cod; CEL.pid = guarda.get('pid') || sorteia(16, 'abcdefghijklmnopqrstuvwxyz0123456789'); guarda.set('pid', CEL.pid);
   CEL.nome = guarda.get('nome') || ''; CEL.entrou = false; CEL.est = CEL.add = null; CEL.visto = 0;
   history.replaceState(null, '', location.pathname);
-  $('#seuNome').value = CEL.nome; celRecado(''); celOcupado(false); buscaCel.limpa(); CEL.avisou = 0; celTroca(null); $('#celNota').hidden = true; $('#com').value = ''; $('#comNome').value = ''; celComMudou();
+  $('#seuNome').value = CEL.nome; celRecado(''); celOcupado(false); buscaCel.limpa(); CEL.avisou = CEL.faltam = 0; celTroca(null); $('#celNota').hidden = true; $('#com').value = ''; $('#comNome').value = ''; celComMudou();
   celConecta(); CEL.pulso = setInterval(celPulso, 5000);
   CEL.direto = !!CEL.nome && (direto || (guarda.get('sala') || {}).cod === cod);
   $('#prCod').textContent = cod; $('#prTxt').textContent = 'Procurando a sala'; show('procura'); CEL.procura = setInterval(celProcura, 1500);
@@ -182,6 +182,7 @@ function celMostra() {
   CEL.eraMinha = agora;
   $('#celProx').hidden = !prox;
   if (CEL.entrou && prox && CEL.avisou !== fila[0].id) { CEL.avisou = fila[0].id; celTreme([200, 100, 200]); toast('Você é o próximo! Prepare-se para cantar.'); }
+  if (CEL.entrou && a && !minha && !parada && falta === 1 && CEL.faltam !== fila[1].id) { CEL.faltam = fila[1].id; celTreme(150); toast('Faltam 2 músicas para a sua vez.'); }
   celAcesa(CEL.entrou && (agora || prox) || letraVe() || segueVe());
   document.title = CEL.entrou && agora ? '🎤 É a sua vez!' : CEL.entrou && prox ? '🎤 Você é o próximo' : 'Karaokê da Família';
   const gente = (s && s.gente) || []; $('#celGenteBloco').hidden = !gente.length; $('#celGenteTit').textContent = `Na sala (${gente.length})`; desenhaGente($('#celGente'), gente, 40); celComLista(gente);

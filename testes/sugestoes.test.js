@@ -25,6 +25,18 @@ test('mistura os cantores e tira o repetido e o já cantado', () => {
   assert.deepEqual(s.sugMistura([], []), []);
 });
 
+test('nomes enquanto digita: palavra pela metade, sem karaokê e sem repetir', () => {
+  const r = (trackName, artistName) => ({ trackName, artistName });
+  const res = [r('Evidências (Ao Vivo)', 'Chitãozinho & Xororó'), r('Evidências', 'Chitãozinho & Xororó'), r('Evidências (Karaokê)', 'Banda X'), r('Evidências', 'Ana Castela'), r('Outra', 'Alguém')];
+  assert.deepEqual(s.nomesEscolhe('evid', res), [{ nome: 'Evidências', cantor: 'Chitãozinho & Xororó' }, { nome: 'Evidências', cantor: 'Ana Castela' }]);
+  assert.equal(s.nomesEscolhe('evid chit', res).length, 1); assert.deepEqual(s.nomesEscolhe('dencias', res), []);
+});
+
+test('nomes: no máximo 2 cantores da mesma música', () => {
+  const r = c => ({ trackName: 'Chalana', artistName: c });
+  assert.equal(s.nomesEscolhe('chal', [r('Almir Sater'), r('Sérgio Reis'), r('Michel Teló'), { trackName: 'Chalé', artistName: 'X' }]).length, 3);
+});
+
 test('mesma música em outra versão', () => {
   const sim = [['Evidências - Chitãozinho & Xororó (Karaokê)', 'KARAOKÊ Evidências Chitãozinho e Xororó com letra'], ['Bohemian Rhapsody karaoke', 'Queen – Bohemian Rhapsody (Official Video)'], ['Boate Azul - Bruno e Marrone', 'Bruno & Marrone - Boate Azul | Playback']];
   const nao = [['É o Amor - Zezé di Camargo e Luciano', 'Dou a Vida por um Beijo - Zezé di Camargo e Luciano'], ['Ana Carolina - Garganta', 'Ana Carolina - Problemas'], ['Karaokê', 'Karaokê'], ['Queen - Love', 'Queen - Crazy Little Thing Called Love']];

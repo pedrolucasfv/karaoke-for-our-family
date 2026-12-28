@@ -4,7 +4,7 @@
    confirma: a pessoa precisa tocar em "Vou cantar"; espera: segundos da contagem; sorteia: sorteia sozinha quando a fila fica vazia; segue: os celulares podem acompanhar o vídeo */
 const OPCOES = { confirma: true, espera: 15, sorteia: true, segue: false };
 const tvOp = () => ({ ...OPCOES, ...guarda.get('opcoes') });
-const SEM_SINAL = 40000, VIVA = 10, SEM_IDEIA = 30, LONGE = 30 * 60000; /* ms sem ouvir um celular; de quantos em quantos segundos a TV diz que está viva; segundos de fila vazia até sortear uma música; ms que um ausente continua na lista da sala */
+const SEM_SINAL = 40000, VIVA = 10, SEM_IDEIA = 30, SEGUINTE = 20, LONGE = 30 * 60000; /* ms sem ouvir um celular; de quantos em quantos segundos a TV diz que está viva; segundos de fila vazia até sortear uma música; segundos finais da música em que aparece quem canta depois; ms que um ausente continua na lista da sala */
 /* fase: 'vazia' | 'chamada' (contagem com o nome de quem vai cantar) | 'tocando' */
 const TV = { cod: null, F: null, fase: 'vazia', falta: 0, vai: false, livre: null, ultLivre: '', semLivre: false, vazio: 0, tocou: 0, durVista: {}, pausado: false, rede: null, id: '', con: new Map(), yt: null, ytPronto: false, tick: 0, seg: 0, segue: 0 };
 /* con: pid -> última vez que o celular deu sinal */
@@ -209,12 +209,19 @@ function tvToca() {
 function tvPausa() {
   if (TV.fase === 'tocando') { if (TV.pausado) TV.yt.playVideo(); else TV.yt.pauseVideo(); }
 }
+/* no rodapé, e não em cima do vídeo: o YouTube não permite cobrir o player, e taparia a letra */
+function tvSeguinte() {
+  const d = TV.fase === 'tocando' && TV.ytPronto ? TV.yt.getDuration() : 0, m = filaOrdem(TV.F)[0], fim = d > 0 && d - TV.yt.getCurrentTime() <= SEGUINTE;
+  const txt = !fim ? '' : TV.F.intervalo ? 'A seguir: intervalo' : m ? `A seguir: ${tvNomes(m)}` : '';
+  $('#tvSeguinte').hidden = !txt; if ($('#tvSeguinte').textContent !== txt) $('#tvSeguinte').textContent = txt;
+}
 function tvTick() {
   if (TV.fase === 'chamada' && !tvParada() && --TV.falta <= 0) tvPrazo();
   /* a festa parou por falta de ideia: sorteia sozinha uma vez */
   TV.vazio = TV.fase === 'vazia' && TV.F.comecou && !TV.livre && !TV.semLivre && !tvParada() && tvOp().sorteia ? TV.vazio + 1 : 0;
   if (TV.vazio >= SEM_IDEIA) { TV.vazio = 0; tvSorteia(); }
   if (TV.fase === 'chamada') tvBotaoJa();
+  tvSeguinte();
   if (TV.fase === 'tocando' && TV.ytPronto) { if (!TV.pausado) TV.tocou++; const d = TV.yt.getDuration(); $('#tvTit').style.setProperty('--p', d ? `${100 * TV.yt.getCurrentTime() / d}%` : '0%'); }
   for (const [pid, visto] of TV.con) if (Date.now() - visto > SEM_SINAL) { TV.con.delete(pid); tvMudou(); }
   if (TV.seg % 60 === 59) tvMostraGente(); /* tira da lista quem sumiu faz tempo */
@@ -275,7 +282,7 @@ function tvMudou() {
     atual: a && { id: a.id, vid: a.vid, tit: a.tit, nome: tvNomes(a), dono: apelido(a.pid), com: a.com && apelido(a.com) },
     fila: fila.map(({ pid, com, ...m }) => ({ ...m, dono: apelido(pid), com: com && apelido(com) })),
   });
-  tvPos(); hojePinta(); tvDuracoes();
+  tvPos(); tvSeguinte(); hojePinta(); tvDuracoes();
 }
 function tvBotaoJa() { $('#chJa').textContent = `Começar (${Math.max(TV.falta, 0)})`; }
 
